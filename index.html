@@ -189,26 +189,35 @@
 
     /* Big Kid Selector Strip */
     .kids-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      align-items: stretch;
       gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .kids-strip::-webkit-scrollbar { height: 4px; }
+    .kids-strip::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .kid-pill-wrap {
+      position: relative;
+      flex: 1 0 128px;
+      max-width: 240px;
+      display: flex;
     }
     .kid-pill-card {
+      width: 100%;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 10px 8px;
+      justify-content: flex-start;
+      gap: 9px;
+      padding: 8px 11px;
       border-radius: 22px;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.92);
       border: 3px solid #e2e8f0;
       box-shadow: 0 5px 0 #cbd5e1;
       cursor: pointer;
       transition: transform 0.14s, border-color 0.15s, background 0.15s;
-    }
-    @media (min-width: 560px) {
-      .kid-pill-card { flex-direction: row; justify-content: flex-start; padding: 10px 14px; gap: 10px; }
     }
     .kid-pill-card:active { transform: translateY(3px); }
     .kid-pill-card.active {
@@ -216,18 +225,105 @@
       border-color: var(--blue);
       box-shadow: 0 5px 0 var(--blue-dark);
     }
-    .kid-avatar-bubble {
-      width: 44px;
-      height: 44px;
-      border-radius: 16px;
+    .kid-pill-add {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 5px 0 #b45309;
+      color: #78350f;
+      justify-content: center;
+      padding: 8px 14px;
+    }
+    .kid-cam-mini {
+      position: absolute;
+      top: -6px;
+      left: -4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      color: #fff;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      z-index: 3;
+      transition: transform 0.12s;
+    }
+    .kid-cam-mini:active { transform: scale(0.9); }
+
+    .kid-avatar-bubble {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
       background: #fff;
+      border: 3px solid #cbd5e1;
       box-shadow: inset 0 -3px 0 rgba(0,0,0,0.06);
       flex-shrink: 0;
+      overflow: hidden;
     }
+    .kid-photo-img {
+      border-radius: 999px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Selfie Camera Studio */
+    .cam-stage {
+      width: 196px;
+      height: 196px;
+      margin: 0 auto;
+      border-radius: 999px;
+      border: 6px solid var(--blue);
+      background: linear-gradient(135deg, #e0f2fe, #fef9c3);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
+    }
+    .cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+    .cam-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .cam-flash.boom { opacity: 0.92; }
+    .frame-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      transition: transform 0.12s;
+    }
+    .frame-dot.selected { transform: scale(1.22); box-shadow: 0 0 0 3px #0f172a; }
 
     /* Adventure Stage / Hero */
     .hero-stage {
@@ -698,6 +794,75 @@
         <button id="btn-mute-inside" type="button" class="gbtn gbtn-white gbtn-sm">🔊 المؤثرات: مفعّلة</button>
         <div id="diag-env" class="text-xs text-muted"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Kid Selfie & Profile Studio Modal -->
+  <div id="profile-studio-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4 anim-pop">
+      <div class="flex items-center justify-between">
+        <h2 id="studio-title" class="text-lg font-bold" style="margin:0;">📸 اصنع بروفايلك يا بطل!</h2>
+        <button id="btn-close-studio" type="button" class="gbtn gbtn-white gbtn-sm">✕</button>
+      </div>
+
+      <!-- Circular Selfie Camera Stage -->
+      <div class="space-y-3 text-center">
+        <div id="cam-stage" class="cam-stage">
+          <div id="cam-placeholder" style="font-size:74px;">🦁</div>
+          <video id="cam-video" autoplay playsinline muted class="cam-video hidden"></video>
+          <img id="cam-preview" alt="صورتك" class="cam-preview-img hidden" />
+          <div id="cam-flash" class="cam-flash"></div>
+        </div>
+        <div id="cam-status-msg" class="text-xs font-bold text-muted">صوّر نفسك بالكاميرا أو اختر صورة لتظهر في بروفايلك!</div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="btn-cam-start" type="button" onclick="startLiveCamera()" class="gbtn gbtn-pink">🎥 شغّل الكاميرا</button>
+          <button id="btn-cam-snap" type="button" onclick="snapLivePhoto()" class="gbtn gbtn-green hidden">📸 التقط الصورة!</button>
+          <button id="btn-cam-retake" type="button" onclick="startLiveCamera()" class="gbtn gbtn-amber gbtn-sm hidden">🔄 إعادة التصوير</button>
+          <label for="cam-file-input" class="gbtn gbtn-blue gbtn-sm" style="margin:0;">📱 كاميرا الجوال / صورة</label>
+          <input id="cam-file-input" type="file" accept="image/*" capture="user" class="hidden" onchange="handlePhotoFileUpload(event)" />
+        </div>
+
+        <!-- Frame Color Picker -->
+        <div class="flex items-center justify-center gap-2">
+          <span class="text-xs font-bold text-muted">لون الإطار:</span>
+          <div id="frame-color-picker" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Kid Name & Level -->
+      <div class="space-y-3" style="border-top:2px dashed #e2e8f0; padding-top:12px;">
+        <div class="space-y-1">
+          <label for="studio-name-input" class="text-xs font-bold text-muted">اكتب اسم البطل:</label>
+          <input id="studio-name-input" type="text" class="input-fun" placeholder="مثلاً: Nassar أو Rayyan أو Jado" maxlength="24" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs font-bold text-muted">اختر العمر / المستوى:</div>
+          <div class="flex gap-2">
+            <button type="button" data-studio-age="kids46" onclick="pickStudioAge('kids46')" class="gbtn gbtn-sm flex-1 studio-age-btn">🌱 براعم (4–6 سنوات)</button>
+            <button type="button" data-studio-age="kids710" onclick="pickStudioAge('kids710')" class="gbtn gbtn-sm flex-1 studio-age-btn">🚀 أبطال (7–10 سنوات)</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-save-studio" type="button" onclick="saveProfileStudio()" class="gbtn gbtn-green gbtn-lg flex-1">✨ احفظ وابدأ اللعب!</button>
+          <button id="btn-delete-studio" type="button" onclick="deleteStudioProfile()" class="gbtn gbtn-red hidden" title="حذف البروفايل">🗑️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Entry Welcome Profile Picker Modal -->
+  <div id="welcome-entry-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4 text-center anim-pop">
+      <div style="font-size:56px; line-height:1;">🦉✨</div>
+      <h2 class="text-xl font-bold" style="margin:0; color:#1e40af;">أهلاً بك في ياي تالك للأطفال!</h2>
+      <p class="text-sm text-muted" style="margin:0;">اختر بروفايلك لتلعب فوراً، أو صوّر نفسك واكتب اسمك لتصنع بروفايلك الخاص!</p>
+      <div id="welcome-kids-list" class="space-y-2"></div>
+      <button type="button" onclick="closeWelcomeAndCreate()" class="gbtn gbtn-pink gbtn-lg w-full">
+        📸 بطل جديد — صوّر نفسك واكتب اسمك!
+      </button>
     </div>
   </div>
 
@@ -1418,9 +1583,11 @@
     // =========================================================================
     const STORAGE_KEY = "yaytalk_kids_game_v4";
 
-    function createProfile(id, name, avatar, ageGroup) {
+    function createProfile(id, name, avatar, ageGroup, frameColor = "#3b82f6") {
       return {
         id, name, avatar, ageGroup,
+        photo: null,
+        frameColor,
         stars: 0,
         coins: 20, // starter coins so kids immediately feel excited about the shop!
         streak: 1,
@@ -2261,6 +2428,15 @@
     // =========================================================================
     // 11. RENDERING THE GAME SCREENS
     // =========================================================================
+    function renderKidAvatar(p, size = 46) {
+      const borderCol = p.frameColor || "#3b82f6";
+      if (p.photo) {
+        return `<img src="${p.photo}" alt="${escapeAttr(p.name)}" class="kid-photo-img" style="width:${size}px; height:${size}px; border:3px solid ${borderCol};" />`;
+      }
+      const fs = Math.round(size * 0.54);
+      return `<div class="kid-avatar-bubble" style="width:${size}px; height:${size}px; font-size:${fs}px; border-color:${borderCol};">${p.avatar || "🦁"}</div>`;
+    }
+
     function renderHUD() {
       const prof = getActiveProfile();
       document.getElementById("hud-stars").textContent = prof.stars;
@@ -2271,15 +2447,26 @@
       strip.innerHTML = appState.profiles.map(p => {
         const active = p.id === prof.id;
         return `
-          <button type="button" onclick="switchKid('${p.id}')" class="kid-pill-card ${active ? 'active' : ''}">
-            <div class="kid-avatar-bubble">${p.avatar}</div>
-            <div style="text-align:right; min-width:0;">
-              <div class="text-sm font-bold" style="color:var(--ink);">${escapeAttr(p.name)} ${active ? '✨' : ''}</div>
-              <div class="text-xs text-muted">${p.ageGroup === "kids46" ? "🌱 4–6" : "🚀 7–10"} • ⭐ ${p.stars}</div>
-            </div>
-          </button>
+          <div class="kid-pill-wrap">
+            <button type="button" onclick="switchKid('${p.id}')" class="kid-pill-card ${active ? 'active' : ''}">
+              ${renderKidAvatar(p, 46)}
+              <div style="text-align:right; min-width:0; overflow:hidden;">
+                <div class="text-sm font-bold" style="color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeAttr(p.name)} ${active ? '✨' : ''}</div>
+                <div class="text-xs text-muted">${p.ageGroup === "kids46" ? "🌱 4–6" : "🚀 7–10"} • ⭐ ${p.stars}</div>
+              </div>
+            </button>
+            <button type="button" onclick="openProfileStudio('edit','${p.id}')" class="kid-cam-mini" title="تغيير الصورة أو الاسم">📷</button>
+          </div>
         `;
-      }).join("");
+      }).join("") + `
+        <button type="button" onclick="openProfileStudio('create')" class="kid-pill-card kid-pill-add">
+          <span style="font-size:24px;">📸</span>
+          <div style="text-align:right;">
+            <div class="text-sm font-bold">+ بطل جديد</div>
+            <div class="text-xs" style="opacity:0.85;">صوّر نفسك!</div>
+          </div>
+        </button>
+      `;
 
       document.querySelectorAll(".dock-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.nav === currentTab);
@@ -2300,12 +2487,19 @@
                 <div id="mascot-slot">${getMascotSVG("idle", 104)}</div>
                 <div class="space-y-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span style="background:rgba(255,255,255,0.24); padding:4px 12px; border-radius:999px; font-size:13px; font-weight:800;">
-                      أهلاً يا بطل ${escapeAttr(prof.name)}! ${prof.avatar}
+                    <span class="flex items-center gap-2" style="background:rgba(255,255,255,0.24); padding:4px 12px 4px 8px; border-radius:999px; font-size:13px; font-weight:800;">
+                      ${renderKidAvatar(prof, 30)}
+                      <span>أهلاً يا بطل ${escapeAttr(prof.name)}!</span>
                     </span>
-                    <span style="background:rgba(0,0,0,0.18); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">
-                      اضغط على يايّا ليضحك! 😄
-                    </span>
+                    ${!prof.photo ? `
+                      <button type="button" onclick="openProfileStudio('edit','${prof.id}')" class="gbtn gbtn-pink gbtn-sm">
+                        📸 صوّر نفسك الآن!
+                      </button>
+                    ` : `
+                      <span style="background:rgba(0,0,0,0.18); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                        اضغط على يايّا ليضحك! 😄
+                      </span>
+                    `}
                   </div>
                   <h1 class="text-xl font-bold" style="margin:0; text-shadow:0 2px 6px rgba(0,0,0,0.16);">
                     جاهز لمغامرة الإنجليزية اليوم؟
@@ -2452,7 +2646,7 @@
                       <div class="flex flex-col items-end gap-1 anim-pop">
                         <div class="bubble-kid">
                           <div class="flex items-center justify-between gap-3" style="margin-bottom:4px;">
-                            <span class="text-xs font-bold">${prof.avatar} ${escapeAttr(prof.name)}</span>
+                            <span class="flex items-center gap-2 text-xs font-bold">${renderKidAvatar(prof, 28)} <span>${escapeAttr(prof.name)}</span></span>
                             <span style="background:#fef08a; color:#854d0e; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:900;">
                               ${"⭐".repeat(ev.stars)} ${ev.score}%
                             </span>
@@ -2624,7 +2818,7 @@
                   return `
                     <div class="flex justify-end anim-pop">
                       <div class="bubble-kid">
-                        <div class="text-xs font-bold">${prof.avatar} ${escapeAttr(prof.name)}</div>
+                        <div class="flex items-center gap-2 text-xs font-bold" style="margin-bottom:3px;">${renderKidAvatar(prof, 26)} <span>${escapeAttr(prof.name)}</span></div>
                         <div class="ltr text-sm font-bold">${escapeAttr(m.en)}</div>
                       </div>
                     </div>
@@ -2695,11 +2889,17 @@
       return `
         <div class="gcard space-y-4" style="padding:20px;">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-bold" style="margin:0;">👨‍👩‍👦 تقرير الأهل — ${escapeAttr(prof.name)} ${prof.avatar}</h2>
-              <div class="text-xs text-muted">اختر الطفل من الأعلى لمتابعة تقدّمه أو تعديل مستواه</div>
+            <div class="flex items-center gap-3">
+              ${renderKidAvatar(prof, 56)}
+              <div>
+                <h2 class="text-xl font-bold" style="margin:0;">👨‍👩‍👦 تقرير الأهل — ${escapeAttr(prof.name)}</h2>
+                <div class="text-xs text-muted">اختر الطفل من الأعلى لمتابعة تقدّمه أو تعديل صورته ومستواه</div>
+              </div>
             </div>
-            <button type="button" onclick="resetChild()" class="gbtn gbtn-red gbtn-sm">تصفير تقدم ${escapeAttr(prof.name)}</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openProfileStudio('edit','${prof.id}')" class="gbtn gbtn-blue gbtn-sm">📸 تعديل الصورة والاسم</button>
+              <button type="button" onclick="resetChild()" class="gbtn gbtn-red gbtn-sm">تصفير التقدم</button>
+            </div>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;">
@@ -2855,11 +3055,325 @@
       document.getElementById("btn-mute-inside").textContent = appState.soundEnabled ? "🔊 المؤثرات: مفعّلة" : "🔇 المؤثرات: صامتة";
     });
 
+    // =========================================================================
+    // 13. SELFIE CAMERA STUDIO & FIRST-ENTRY PROFILE PICKER
+    // =========================================================================
+    const FRAME_COLORS = ["#3b82f6", "#f59e0b", "#22c55e", "#ec4899", "#8b5cf6", "#ef4444"];
+    const RANDOM_EMOJIS = ["🚀", "🦁", "🦖", "🦋", "🦄", "🐼", "⚽", "🌟"];
+    let studioState = { mode: "create", editId: null, photoData: null, ageGroup: "kids46", frameColor: "#3b82f6" };
+    let activeCameraStream = null;
+
+    function stopLiveCamera() {
+      if (activeCameraStream) {
+        try { activeCameraStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        activeCameraStream = null;
+      }
+      const video = document.getElementById("cam-video");
+      if (video) {
+        video.srcObject = null;
+        video.classList.add("hidden");
+      }
+    }
+
+    function updateStudioPreviewUI() {
+      const stage = document.getElementById("cam-stage");
+      const ph = document.getElementById("cam-placeholder");
+      const vid = document.getElementById("cam-video");
+      const prev = document.getElementById("cam-preview");
+      const btnStart = document.getElementById("btn-cam-start");
+      const btnSnap = document.getElementById("btn-cam-snap");
+      const btnRetake = document.getElementById("btn-cam-retake");
+
+      stage.style.borderColor = studioState.frameColor;
+      const isLive = !!activeCameraStream;
+
+      vid.classList.toggle("hidden", !isLive);
+      btnSnap.classList.toggle("hidden", !isLive);
+
+      if (isLive) {
+        ph.classList.add("hidden");
+        prev.classList.add("hidden");
+        btnStart.classList.add("hidden");
+        btnRetake.classList.add("hidden");
+      } else if (studioState.photoData) {
+        ph.classList.add("hidden");
+        prev.src = studioState.photoData;
+        prev.classList.remove("hidden");
+        btnStart.classList.add("hidden");
+        btnRetake.classList.remove("hidden");
+      } else {
+        ph.classList.remove("hidden");
+        prev.classList.add("hidden");
+        btnStart.classList.remove("hidden");
+        btnRetake.classList.add("hidden");
+      }
+
+      // Render frame dots
+      const picker = document.getElementById("frame-color-picker");
+      picker.innerHTML = FRAME_COLORS.map(col => `
+        <button type="button" onclick="pickStudioFrame('${col}')" class="frame-dot ${studioState.frameColor === col ? 'selected' : ''}" style="background:${col};" aria-label="لون الإطار"></button>
+      `).join("");
+
+      // Update age buttons
+      document.querySelectorAll(".studio-age-btn").forEach(btn => {
+        const isSel = btn.dataset.studioAge === studioState.ageGroup;
+        btn.classList.toggle("gbtn-green", isSel);
+        btn.classList.toggle("gbtn-white", !isSel);
+      });
+    }
+
+    window.pickStudioFrame = function(col) {
+      playSFX("pop");
+      studioState.frameColor = col;
+      updateStudioPreviewUI();
+    };
+
+    window.pickStudioAge = function(ag) {
+      playSFX("pop");
+      studioState.ageGroup = ag;
+      updateStudioPreviewUI();
+    };
+
+    window.openProfileStudio = function(mode = "create", profileId = null) {
+      playSFX("pop");
+      stopLiveCamera();
+      const titleEl = document.getElementById("studio-title");
+      const nameInp = document.getElementById("studio-name-input");
+      const delBtn = document.getElementById("btn-delete-studio");
+      const ph = document.getElementById("cam-placeholder");
+      const statusEl = document.getElementById("cam-status-msg");
+      document.getElementById("cam-file-input").value = "";
+
+      if (mode === "edit" && profileId) {
+        const target = appState.profiles.find(p => p.id === profileId) || getActiveProfile();
+        studioState = {
+          mode: "edit",
+          editId: target.id,
+          photoData: target.photo || null,
+          ageGroup: target.ageGroup || "kids710",
+          frameColor: target.frameColor || "#3b82f6"
+        };
+        titleEl.textContent = `📸 صورة وبروفايل ${target.name}`;
+        nameInp.value = target.name;
+        ph.textContent = target.avatar || "🦁";
+        delBtn.classList.toggle("hidden", appState.profiles.length <= 1);
+      } else {
+        studioState = {
+          mode: "create",
+          editId: null,
+          photoData: null,
+          ageGroup: "kids46",
+          frameColor: FRAME_COLORS[Math.floor(Math.random() * FRAME_COLORS.length)]
+        };
+        titleEl.textContent = "📸 اصنع بروفايلك يا بطل!";
+        nameInp.value = "";
+        ph.textContent = RANDOM_EMOJIS[Math.floor(Math.random() * RANDOM_EMOJIS.length)];
+        delBtn.classList.add("hidden");
+      }
+
+      statusEl.textContent = "صوّر نفسك بالكاميرا أو اختر صورة لتظهر في بروفايلك!";
+      updateStudioPreviewUI();
+      document.getElementById("profile-studio-modal").classList.add("open");
+    };
+
+    function closeProfileStudio() {
+      stopLiveCamera();
+      document.getElementById("profile-studio-modal").classList.remove("open");
+    }
+
+    window.startLiveCamera = async function() {
+      const statusEl = document.getElementById("cam-status-msg");
+      stopLiveCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "اضغط «📱 كاميرا الجوال / صورة» للتصوير مباشرة!";
+        return;
+      }
+      statusEl.textContent = "جاري تشغيل الكاميرا الأمامية...";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
+          audio: false
+        });
+        activeCameraStream = stream;
+        const video = document.getElementById("cam-video");
+        video.srcObject = stream;
+        await video.play();
+        statusEl.textContent = "ابتسم للكاميرا 😄 واضغط «📸 التقط الصورة!»";
+        updateStudioPreviewUI();
+      } catch (err) {
+        statusEl.textContent = "تعذّر فتح الكاميرا المباشرة — اضغط «📱 كاميرا الجوال / صورة» للتصوير بسهولة!";
+        updateStudioPreviewUI();
+      }
+    };
+
+    window.snapLivePhoto = function() {
+      const video = document.getElementById("cam-video");
+      if (!video || !activeCameraStream) return;
+      const vw = video.videoWidth || 320;
+      const vh = video.videoHeight || 320;
+      const side = Math.min(vw, vh);
+      const sx = (vw - side) / 2;
+      const sy = (vh - side) / 2;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 220;
+      canvas.height = 220;
+      const ctx = canvas.getContext("2d");
+      // Mirror horizontally to match selfie preview
+      ctx.translate(220, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, sx, sy, side, side, 0, 0, 220, 220);
+
+      studioState.photoData = canvas.toDataURL("image/jpeg", 0.82);
+
+      // Shutter flash + celebratory SFX
+      const flash = document.getElementById("cam-flash");
+      flash.classList.add("boom");
+      setTimeout(() => flash.classList.remove("boom"), 220);
+      playSFX("coin");
+
+      stopLiveCamera();
+      document.getElementById("cam-status-msg").textContent = "يا سلام! صورة رائعة جداً! 🌟 اكتب اسمك واضغط حفظ!";
+      updateStudioPreviewUI();
+    };
+
+    window.handlePhotoFileUpload = function(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      stopLiveCamera();
+      const statusEl = document.getElementById("cam-status-msg");
+      statusEl.textContent = "جاري تجهيز صورتك الجميلة...";
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = 220;
+          canvas.height = 220;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, 220, 220);
+          studioState.photoData = canvas.toDataURL("image/jpeg", 0.82);
+          playSFX("coin");
+          statusEl.textContent = "يا سلام! صورة جميلة جداً! 🌟";
+          updateStudioPreviewUI();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveProfileStudio = function() {
+      const inp = document.getElementById("studio-name-input");
+      const name = (inp.value || "").trim();
+      if (!name) {
+        playSFX("oops");
+        inp.focus();
+        document.getElementById("cam-status-msg").textContent = "⚠️ من فضلك اكتب اسم الطفل أولاً!";
+        return;
+      }
+
+      if (studioState.mode === "edit" && studioState.editId) {
+        const target = appState.profiles.find(p => p.id === studioState.editId);
+        if (target) {
+          target.name = name;
+          target.ageGroup = studioState.ageGroup;
+          target.frameColor = studioState.frameColor;
+          if (studioState.photoData) target.photo = studioState.photoData;
+          appState.activeProfileId = target.id;
+        }
+      } else {
+        const newId = "kid_" + Date.now();
+        const randEmoji = RANDOM_EMOJIS[appState.profiles.length % RANDOM_EMOJIS.length];
+        const newProf = createProfile(newId, name, randEmoji, studioState.ageGroup, studioState.frameColor);
+        newProf.photo = studioState.photoData;
+        appState.profiles.push(newProf);
+        appState.activeProfileId = newId;
+      }
+
+      activeSession = null;
+      appState.seenWelcomeStudio = true;
+      saveState();
+      closeProfileStudio();
+      currentTab = "home";
+      playSFX("fanfare");
+      launchConfetti(70);
+      spawnFloatReward(`✨ أهلاً ${name}!`);
+      render();
+      speakEnglish(`Hi ${name}! Let's play!`, false);
+    };
+
+    window.deleteStudioProfile = function() {
+      if (appState.profiles.length <= 1 || !studioState.editId) return;
+      appState.profiles = appState.profiles.filter(p => p.id !== studioState.editId);
+      if (appState.activeProfileId === studioState.editId) {
+        appState.activeProfileId = appState.profiles[0].id;
+      }
+      saveState();
+      closeProfileStudio();
+      render();
+    };
+
+    // First-Entry Welcome Picker
+    function openWelcomePicker() {
+      const list = document.getElementById("welcome-kids-list");
+      list.innerHTML = appState.profiles.map(p => `
+        <div class="flex items-center justify-between gap-2" style="padding:10px 12px; border-radius:18px; background:#f8fafc; border:2px solid #e2e8f0;">
+          <button type="button" onclick="pickWelcomeKid('${p.id}')" class="flex-1 flex items-center gap-3" style="background:none; border:none; cursor:pointer; text-align:right;">
+            ${renderKidAvatar(p, 50)}
+            <div>
+              <div class="text-base font-bold" style="color:var(--ink);">${escapeAttr(p.name)}</div>
+              <div class="text-xs text-muted">${p.ageGroup === "kids46" ? "🌱 براعم 4–6" : "🚀 أبطال 7–10"} • ⭐ ${p.stars}</div>
+            </div>
+          </button>
+          <button type="button" onclick="openWelcomePhoto('${p.id}')" class="gbtn gbtn-amber gbtn-sm">📸 صوّر نفسك</button>
+        </div>
+      `).join("");
+      document.getElementById("welcome-entry-modal").classList.add("open");
+    }
+
+    window.pickWelcomeKid = function(id) {
+      appState.seenWelcomeStudio = true;
+      document.getElementById("welcome-entry-modal").classList.remove("open");
+      switchKid(id);
+    };
+
+    window.openWelcomePhoto = function(id) {
+      appState.seenWelcomeStudio = true;
+      saveState();
+      document.getElementById("welcome-entry-modal").classList.remove("open");
+      openProfileStudio("edit", id);
+    };
+
+    window.closeWelcomeAndCreate = function() {
+      appState.seenWelcomeStudio = true;
+      saveState();
+      document.getElementById("welcome-entry-modal").classList.remove("open");
+      openProfileStudio("create");
+    };
+
+    document.getElementById("btn-close-studio").addEventListener("click", closeProfileStudio);
+    document.getElementById("profile-studio-modal").addEventListener("click", (e) => {
+      if (e.target.id === "profile-studio-modal") closeProfileStudio();
+    });
+    document.getElementById("welcome-entry-modal").addEventListener("click", (e) => {
+      if (e.target.id === "welcome-entry-modal") {
+        appState.seenWelcomeStudio = true;
+        saveState();
+        document.getElementById("welcome-entry-modal").classList.remove("open");
+      }
+    });
+
     if (window.self !== window.top) {
       document.getElementById("iframe-warning").classList.remove("hidden");
     }
 
     render();
+    if (!appState.seenWelcomeStudio) {
+      openWelcomePicker();
+    }
   </script>
 </body>
 </html>
