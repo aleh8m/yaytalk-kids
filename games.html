@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="مدينة ألعاب ياي تالك الإنجليزية للأطفال — 5 ألعاب تفاعلية و 60 كلمة بالصوت الحقيقي مع المساعدة يايّا" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="YayTalk Kids" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <title>مدينة ألعاب ياي تالك — YayTalk Kids Arcade 🎮✨</title>
   <style>
     :root {
@@ -440,6 +448,30 @@
     .anim-speaking { animation: speakBob 0.45s ease-in-out infinite; }
     .anim-celebrate { animation: celebrateBounce 0.6s ease-in-out infinite; }
     .anim-pop { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border: 4px solid #e0f2fe;
+      border-radius: 28px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+    .shell { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
@@ -477,6 +509,7 @@
             <span class="hud-stat hud-streak">🔥 <span id="hud-streak">1</span></span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-install-app" type="button" class="gbtn gbtn-green gbtn-sm hidden">📲 ثبّت التطبيق</button>
             <button id="btn-sound-toggle" type="button" class="gbtn gbtn-white gbtn-sm">🔊 الصوت</button>
             <button id="btn-back-lobby" type="button" onclick="openGame('lobby')" class="gbtn gbtn-amber gbtn-sm hidden">🎮 كل الألعاب</button>
             <a href="./index.html" class="gbtn gbtn-white gbtn-sm">🏠 المحادثة والمتجر</a>
@@ -1605,5 +1638,6 @@
       renderAll();
     }
   </script>
+  <script src="./pwa.js"></script>
 </body>
 </html>

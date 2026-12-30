@@ -1,0 +1,41 @@
+{
+  "name": "ياي تالك للأطفال — YayTalk Kids",
+  "short_name": "YayTalk Kids",
+  "description": "تطبيق تفاعلي لتعليم الأطفال المحادثة الإنجليزية بالصوت والميكروفون و5 ألعاب ممتعة مع يايّا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dbeafe",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مدينة الألعاب (5 ألعاب)",
+      "short_name": "الألعاب",
+      "url": "./games.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "المحادثة مع يايّا",
+      "short_name": "المحادثة",
+      "url": "./index.html",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
