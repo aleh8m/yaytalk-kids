@@ -709,6 +709,9 @@
     <span id="toast-ar" style="color:#fde047;"></span>
   </div>
 
+  <audio id="yaya-voice-player" playsinline preload="auto"></audio>
+  <audio id="yaya-sfx-player" playsinline preload="auto"></audio>
+  <script src="./audio/audio_map.js"></script>
   <script>
     // =========================================================================
     // 1. DICTIONARY & WORD POP GAME BANK
@@ -1544,12 +1547,28 @@
     }
 
     // =========================================================================
-    // 6. BULLETPROOF AUDIO, GAME SFX, TTS & MICROPHONE ENGINE
+    // 6. REAL NEURAL MP3 VOICE + WAV SFX + MICROPHONE ENGINE (100% Cross-Device)
     // =========================================================================
+    const voicePlayer = document.getElementById("yaya-voice-player");
+    const sfxPlayer = document.getElementById("yaya-sfx-player");
     let audioCtx = null;
     let audioUnlocked = false;
     let cachedVoices = [];
     window.__activeUtter = null;
+
+    function normAudioKey(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function lookupAudioFile(text) {
+      const map = window.YAYTALK_AUDIO_MAP || {};
+      const key = normAudioKey(text);
+      if (map[key]) return map[key];
+      // Strip trailing punctuation for single word or short phrase lookup
+      const noPunct = key.replace(/[^a-z0-9'\s]/g, "").trim();
+      if (map[noPunct]) return map[noPunct];
+      return null;
+    }
 
     function refreshVoices() {
       if (!("speechSynthesis" in window)) return [];
@@ -1586,13 +1605,30 @@
 
     function playSFX(type) {
       if (!appState.soundEnabled) return false;
+      const validTypes = ["pop", "coin", "success", "fanfare", "boing", "oops"];
+      const safeType = validTypes.includes(type) ? type : "pop";
+      try {
+        if (sfxPlayer) {
+          sfxPlayer.pause();
+          sfxPlayer.src = `./audio/sfx_${safeType}.wav`;
+          sfxPlayer.volume = 0.85;
+          const p = sfxPlayer.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => playWebAudioFallback(safeType));
+          }
+          return true;
+        }
+      } catch (e) {}
+      return playWebAudioFallback(safeType);
+    }
+
+    function playWebAudioFallback(type) {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return false;
         if (!audioCtx) audioCtx = new Ctx();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const now = audioCtx.currentTime;
-
         const patterns = {
           pop: { notes: [587.33, 880], step: 0.055, wave: "triangle" },
           coin: { notes: [987.77, 1318.51], step: 0.075, wave: "sine" },
@@ -1608,7 +1644,7 @@
           osc.type = pat.wave;
           osc.frequency.setValueAtTime(freq, now + i * pat.step);
           gain.gain.setValueAtTime(0.001, now + i * pat.step);
-          gain.gain.exponentialRampToValueAtTime(type === "oops" ? 0.07 : 0.14, now + i * pat.step + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + i * pat.step + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * pat.step + 0.24);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -1621,22 +1657,9 @@
       }
     }
 
-    function pickBestEnglishVoice() {
-      const voices = cachedVoices.length ? cachedVoices : refreshVoices();
-      if (!voices.length) return null;
-      return (
-        voices.find(v => /en[-_]US/i.test(v.lang) && /Google US English|Samantha|Aria|Jenny|Zira|Natural/i.test(v.name)) ||
-        voices.find(v => /en[-_]US/i.test(v.lang) && v.localService) ||
-        voices.find(v => /en[-_]US/i.test(v.lang)) ||
-        voices.find(v => /^en[-_]/i.test(v.lang)) ||
-        null
-      );
-    }
-
-    function speakEnglish(text, forceSlow = false, callbacks = {}) {
-      if (!text) return;
+    function speakViaBrowserTTS(text, forceSlow, callbacks) {
       if (!("speechSynthesis" in window)) {
-        if (callbacks.onError) callbacks.onError("غير مدعوم");
+        if (callbacks.onError) callbacks.onError("لم يتم تشغيل الصوت");
         return;
       }
       const synth = window.speechSynthesis;
@@ -1645,19 +1668,17 @@
           synth.resume();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "en-US";
-          const prof = getActiveProfile();
-          utter.rate = (forceSlow || appState.slowSpeech) ? 0.74 : (prof.ageGroup === "kids46" ? 0.85 : 0.94);
-          utter.pitch = 1.08;
+          utter.rate = (forceSlow || appState.slowSpeech) ? 0.76 : 0.92;
+          utter.pitch = 1.05;
           utter.volume = 1;
-
-          const voice = pickBestEnglishVoice();
-          if (voice) utter.voice = voice;
+          // Only pick a local English voice so Chrome never hangs on network voices
+          const localEn = refreshVoices().find(v => /^en[-_]/i.test(v.lang) && v.localService);
+          if (localEn) utter.voice = localEn;
           window.__activeUtter = utter;
-
           utter.onstart = () => {
             tutorMood = "speaking";
             updateMascotDOM();
-            if (callbacks.onStart) callbacks.onStart(voice ? voice.name : "English");
+            if (callbacks.onStart) callbacks.onStart("Browser TTS");
           };
           utter.onend = () => {
             window.__activeUtter = null;
@@ -1677,13 +1698,61 @@
           if (callbacks.onError) callbacks.onError(e.message || "خطأ");
         }
       };
-
       if (synth.speaking || synth.pending) {
         synth.cancel();
         setTimeout(runSpeak, 65);
       } else {
         runSpeak();
       }
+    }
+
+    function speakEnglish(text, forceSlow = false, callbacks = {}) {
+      if (!text) return;
+      const fname = lookupAudioFile(text);
+      const prof = getActiveProfile();
+      const rate = (forceSlow || appState.slowSpeech) ? 0.78 : (prof.ageGroup === "kids46" ? 0.92 : 1.0);
+
+      if (fname && voicePlayer) {
+        try {
+          if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+            window.speechSynthesis.cancel();
+          }
+          voicePlayer.pause();
+          voicePlayer.onplay = () => {
+            voicePlayer.playbackRate = rate;
+            tutorMood = "speaking";
+            updateMascotDOM();
+            if (callbacks.onStart) callbacks.onStart("صوت يايّا الحقيقي (MP3 HD)");
+          };
+          voicePlayer.onended = () => {
+            if (tutorMood === "speaking") { tutorMood = "idle"; updateMascotDOM(); }
+            if (callbacks.onEnd) callbacks.onEnd();
+          };
+          voicePlayer.onerror = () => {
+            tutorMood = "idle";
+            updateMascotDOM();
+            speakViaBrowserTTS(text, forceSlow, callbacks);
+          };
+          voicePlayer.src = `./audio/${fname}`;
+          voicePlayer.playbackRate = rate;
+          voicePlayer.volume = 1.0;
+          const playPromise = voicePlayer.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch((err) => {
+              // If autoplay blocked or file load error, fallback cleanly
+              if (err && err.name === "NotAllowedError") {
+                if (callbacks.onError) callbacks.onError("اضغط على زر «🔊 استمع» لتفعيل الصوت");
+              } else {
+                speakViaBrowserTTS(text, forceSlow, callbacks);
+              }
+            });
+          }
+          return;
+        } catch (e) {}
+      }
+
+      // Fallback for any custom/unmapped phrase
+      speakViaBrowserTTS(text, forceSlow, callbacks);
     }
 
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1703,6 +1772,7 @@
       }
 
       try {
+        if (voicePlayer && !voicePlayer.paused) voicePlayer.pause();
         if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
           window.speechSynthesis.cancel();
         }
@@ -2742,7 +2812,8 @@
     // Audio Diagnostics
     function openAudioModal() {
       document.getElementById("btn-mute-inside").textContent = appState.soundEnabled ? "🔊 المؤثرات: مفعّلة" : "🔇 المؤثرات: صامتة";
-      document.getElementById("diag-env").textContent = (window.isSecureContext ? "HTTPS ✓" : "غير آمن") + " • أصوات: " + refreshVoices().length;
+      const mp3Count = Object.keys(window.YAYTALK_AUDIO_MAP || {}).length;
+      document.getElementById("diag-env").textContent = (window.isSecureContext ? "HTTPS ✓" : "غير آمن") + ` • ${mp3Count} ملف صوت HD ✓`;
       document.getElementById("audio-modal").classList.add("open");
     }
     function closeAudioModal() { document.getElementById("audio-modal").classList.remove("open"); }
@@ -2755,9 +2826,9 @@
     };
     window.runDiagTTS = () => {
       const el = document.getElementById("diag-tts");
-      el.textContent = "جاري النطق...";
+      el.textContent = "جاري تشغيل صوت يايّا...";
       speakEnglish("Hello Nassar, Rayyan, and Jado! Let's play!", false, {
-        onStart: () => { el.textContent = "✓ صوت يايّا يعمل بنجاح!"; el.style.color = "#15803d"; },
+        onStart: (src) => { el.textContent = "✓ يعمل بنجاح! (" + src + ")"; el.style.color = "#15803d"; },
         onError: (e) => { el.textContent = "✗ خطأ: " + e; el.style.color = "#b91c1c"; }
       });
     };
