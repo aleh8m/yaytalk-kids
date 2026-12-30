@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ياي تالك للأطفال — برنامج تفاعلي مجاني لتعليم الأطفال المحادثة الإنجليزية بالصوت والميكروفون" />
+  <title>YayTalk Kids — ياي تالك للأطفال</title>
+  <style>
+    :root {
+      --background: #f4f7ff;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #eef2ff;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --error: #dc2626;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --border: #1f2937;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --success: #22c55e;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Layout utilities */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 20px; gap: 16px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .flex-1 { flex: 1 1 0%; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .w-full { width: 100%; }
+
+    .gap-1 { gap: 4px; }
+    .gap-1-5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2-5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+
+    .space-y-1 > * + * { margin-top: 4px; }
+    .space-y-1-5 > * + * { margin-top: 6px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+
+    .grid { display: grid; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-scenarios { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-chat { grid-template-columns: 1fr; }
+    .grid-sugg { grid-template-columns: 1fr; }
+
+    @media (min-width: 640px) {
+      .grid-scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-badges { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid-sugg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm-row { flex-direction: row !important; }
+      .sm-w-auto { width: auto !important; }
+      .sm-w-52 { width: 220px !important; }
+    }
+    @media (min-width: 900px) {
+      .grid-scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-chat { grid-template-columns: 310px 1fr; align-items: start; }
+      .lg-col { flex-direction: column !important; text-align: center !important; }
+    }
+
+    /* Typography */
+    .text-xs { font-size: 12px; line-height: 1.5; }
+    .text-sm { font-size: 14px; line-height: 1.55; }
+    .text-base { font-size: 16px; line-height: 1.5; }
+    .text-lg { font-size: 18px; line-height: 1.4; }
+    .text-xl { font-size: 21px; line-height: 1.35; }
+    .text-2xl { font-size: 24px; line-height: 1.25; }
+    .text-4xl { font-size: 36px; line-height: 1.1; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .text-muted { color: var(--muted-foreground); }
+    .text-primary { color: var(--primary); }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .ltr-text { direction: ltr; unicode-bidi: isolate; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s, background-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .btn-card {
+      background: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-danger {
+      background: var(--card);
+      color: var(--error);
+      border-color: var(--border);
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-bar::-webkit-scrollbar { height: 4px; }
+    .nav-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Specific widgets */
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--background);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .chat-feed {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .bubble-tutor {
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      border-top-right-radius: 4px;
+      padding: 13px 15px;
+    }
+
+    .bubble-child {
+      background: color-mix(in srgb, var(--primary) 12%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+      border-radius: 18px;
+      border-top-left-radius: 4px;
+      padding: 12px 15px;
+      max-width: 90%;
+    }
+
+    .mic-btn {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32);
+      flex-shrink: 0;
+      transition: transform 0.15s, background-color 0.2s;
+    }
+    .mic-btn:active { transform: scale(0.94); }
+    .mic-btn-sm { width: 44px; height: 44px; font-size: 20px; }
+
+    .word-chip {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+    .word-chip:hover {
+      background-color: color-mix(in srgb, var(--primary) 20%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .divider {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 13px;
+      max-width: 92vw;
+    }
+    .toast.open { display: flex; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted-foreground); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+
+    .hidden { display: none !important; }
+
+    /* Animations */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    @keyframes talkMouth {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.35); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes celebrateBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-9px) rotate(-4deg); }
+      75% { transform: translateY(-5px) rotate(4deg); }
+    }
+    @keyframes waveBar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    .anim-float { animation: floatSoft 3.2s ease-in-out infinite; }
+    .anim-celebrate { animation: celebrateBounce 0.65s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.25s ease-out forwards; }
+    .mic-pulse { background: var(--error) !important; color: #fff !important; }
+    .mic-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 999px;
+      border: 3px solid var(--error);
+      animation: pulseRing 1.25s ease-out infinite;
+    }
+    .mouth-talking { transform-origin: center; animation: talkMouth 0.22s ease-in-out infinite; }
+    .wave-bar {
+      width: 4px;
+      border-radius: 999px;
+      background: var(--error);
+      animation: waveBar 0.7s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Embedded iframe warning banner (auto-shown only if inside a sandboxed preview frame) -->
+    <div id="iframe-warning" class="hidden card p-3" style="background: color-mix(in srgb, var(--warning) 14%, var(--card)); border-color: var(--warning);">
+      <div class="text-xs font-semibold">
+        ⚠️ ملاحظة: أنت تشاهد التطبيق داخل معاينة مدمجة قد تحظر الميكروفون أو الصوت. افتح رابط الموقع مباشرة في متصفح <strong>Chrome</strong> أو <strong>Safari</strong> ليعمل الصوت والميكروفون بكفاءة كاملة!
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="card p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="icon-box" style="background: color-mix(in srgb, var(--primary) 14%, transparent);">🦉</div>
+        <div>
+          <h1 class="text-lg font-bold" style="margin:0;">
+            ياي تالك للأطفال <span class="ltr-text text-xs text-muted font-semibold">YayTalk Kids</span>
+          </h1>
+          <div class="text-xs text-muted">تعلّم المحادثة الإنجليزية بالصوت والميكروفون مع المعلم يايّا</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-profile-switch" type="button" class="btn">
+          <span id="hdr-avatar" class="text-base">🦋</span>
+          <span id="hdr-name">سارة</span>
+          <span id="hdr-age-pill" class="pill" style="background: var(--card); border: 1px solid var(--border); color: var(--muted-foreground);">براعم 4–6</span>
+          <span class="text-muted">▾</span>
+        </button>
+
+        <div class="btn" style="cursor: default;" title="مجموع النجوم">
+          <span>⭐</span>
+          <span id="hdr-stars" class="tabular">0</span>
+        </div>
+
+        <button id="btn-audio-test" type="button" class="btn btn-card" title="اختبار الصوت والميكروفون">
+          🎧 اختبار الصوت
+        </button>
+
+        <button id="btn-sound-toggle" type="button" class="btn btn-card">
+          🔊 الصوت
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="btn btn-card" title="تبديل الوضع الليلي/النهاري">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-bar" aria-label="القائمة الرئيسية">
+      <button data-nav="home" class="btn nav-btn">🗺️ الدروس والمواقف</button>
+      <button data-nav="chat" class="btn nav-btn">🎤 غرفة المحادثة</button>
+      <button data-nav="freetalk" class="btn nav-btn">💬 تحدّث بحرية</button>
+      <button data-nav="words" class="btn nav-btn">📚 قاموسي المصوّر</button>
+      <button data-nav="parents" class="btn nav-btn">📊 تقرير الأهل</button>
+    </nav>
+
+    <!-- Main View -->
+    <main id="main-view"></main>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4 anim-pop">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold" style="margin:0;">اختر ملف الطفل أو أضف طفلاً جديداً</h2>
+        <button id="btn-close-profile" type="button" class="btn btn-sm">✕</button>
+      </div>
+
+      <div id="profile-list" class="space-y-2"></div>
+
+      <div class="divider space-y-3">
+        <div class="text-xs font-bold text-muted">+ إضافة طفل جديد</div>
+        <div class="space-y-2">
+          <input id="new-kid-name" type="text" class="input" placeholder="اسم الطفل (مثلاً: لينا أو زيد)" />
+          <div class="grid grid-2 gap-2">
+            <button type="button" data-new-age="kids46" class="btn new-age-btn">🌱 براعم (4–6 سنوات)</button>
+            <button type="button" data-new-age="kids710" class="btn new-age-btn">🚀 أبطال (7–10 سنوات)</button>
+          </div>
+          <div class="flex flex-wrap gap-1-5" id="avatar-picker"></div>
+          <button id="btn-add-kid" type="button" class="btn btn-primary w-full">حفظ وإضافة الطفل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio & Mic Diagnostic Modal -->
+  <div id="audio-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4 anim-pop">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold" style="margin:0;">🎧 اختبار الصوت والميكروفون</h2>
+        <button id="btn-close-audio" type="button" class="btn btn-sm">✕</button>
+      </div>
+
+      <p class="text-xs text-muted" style="margin:0;">
+        اضغط على كل زر بالترتيب للتأكد من أن الصوت ونطق الإنجليزية والميكروفون تعمل بشكل ممتاز على جهازك:
+      </p>
+
+      <div class="space-y-2">
+        <div class="card p-3 flex items-center justify-between gap-2" style="box-shadow:none;">
+          <div>
+            <div class="text-sm font-bold">1. نغمات التشجيع</div>
+            <div id="diag-chime-status" class="text-xs text-muted">لم يُختبر بعد</div>
+          </div>
+          <button type="button" onclick="runDiagChime()" class="btn btn-primary btn-sm">🎵 جرّب</button>
+        </div>
+
+        <div class="card p-3 flex items-center justify-between gap-2" style="box-shadow:none;">
+          <div>
+            <div class="text-sm font-bold">2. نطق المعلم بالإنجليزية</div>
+            <div id="diag-tts-status" class="text-xs text-muted">لم يُختبر بعد</div>
+          </div>
+          <button type="button" onclick="runDiagTTS()" class="btn btn-primary btn-sm">🗣️ جرّب النطق</button>
+        </div>
+
+        <div class="card p-3 flex items-center justify-between gap-2" style="box-shadow:none;">
+          <div>
+            <div class="text-sm font-bold">3. الميكروفون (قل: Hello)</div>
+            <div id="diag-mic-status" class="text-xs text-muted">لم يُختبر بعد</div>
+          </div>
+          <button type="button" onclick="runDiagMic()" class="btn btn-primary btn-sm">🎤 جرّب الميكروفون</button>
+        </div>
+      </div>
+
+      <div id="diag-env-info" class="text-xs text-muted divider"></div>
+    </div>
+  </div>
+
+  <!-- Word / Status Toast -->
+  <div id="word-toast" class="toast anim-pop">
+    <span id="toast-icon" class="text-lg">🔊</span>
+    <span id="toast-en" class="ltr-text font-bold"></span>
+    <span id="toast-sep" class="text-muted">—</span>
+    <span id="toast-ar" class="font-semibold text-primary"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DICTIONARY
+    // =========================================================================
+    const WORD_DICT = {
+      hello: "مرحباً", hi: "أهلاً", good: "جيد", morning: "صباح", nice: "لطيف",
+      meet: "يقابل", you: "أنت", my: "لي / خاصتي", name: "اسم", is: "يكون",
+      what: "ماذا / ما", your: "لك", how: "كيف", old: "عمر", are: "تكون",
+      i: "أنا", am: "أكون", years: "سنوات", five: "خمسة", six: "ستة",
+      seven: "سبعة", eight: "ثمانية", nine: "تسعة", ten: "عشرة", four: "أربعة",
+      favorite: "مفضل", color: "لون", blue: "أزرق", red: "أحمر", green: "أخضر",
+      yellow: "أصفر", pink: "وردي", purple: "بنفسجي", like: "أحب", love: "أحب كثيراً",
+      play: "يلعب", football: "كرة القدم", drawing: "الرسم", games: "ألعاب",
+      friend: "صديق", friends: "أصدقاء", yes: "نعم", no: "لا", please: "من فضلك",
+      thank: "شكراً", thanks: "شكراً", welcome: "عفواً / أهلاً بك", bye: "وداعاً",
+      goodbye: "إلى اللقاء", see: "أرى", later: "لاحقاً", soon: "قريباً",
+      family: "عائلة", mom: "أمي", mother: "أم", dad: "أبي", father: "أب",
+      brother: "أخ", sister: "أخت", baby: "طفل رضيع", cat: "قطة", dog: "كلب",
+      pet: "حيوان أليف", have: "لدي / أملك", big: "كبير", small: "صغير",
+      home: "بيت", house: "منزل", room: "غرفة", park: "حديقة", weekend: "عطلة نهاية الأسبوع",
+      school: "مدرسة", teacher: "معلم / معلمة", bag: "حقيبة", book: "كتاب",
+      pen: "قلم حبر", pencil: "قلم رصاص", read: "يقرأ", write: "يكتب",
+      math: "رياضيات", english: "إنجليزي", science: "علوم", art: "فن / رسم",
+      subject: "مادة دراسية", may: "هل يمكنني", go: "أذهب", restroom: "الحمام",
+      help: "يساعد", me: "لي", can: "أستطيع / هل يمكن", sure: "بالتأكيد",
+      hungry: "جائع", thirsty: "عطشان", eat: "يأكل", drink: "يشرب",
+      pizza: "بيتزا", burger: "برجر", chicken: "دجاج", salad: "سلطة",
+      water: "ماء", juice: "عصير", milk: "حليب", orange: "برتقال", apple: "تفاحة",
+      banana: "موزة", yummy: "لذيذ", delicious: "شهي جداً", would: "أودّ",
+      some: "بعض", menu: "قائمة الطعام", bill: "الحساب", here: "هنا",
+      want: "أريد", buy: "يشتري", toy: "لعبة", ball: "كرة", car: "سيارة",
+      doll: "دمية", shop: "متجر", much: "كم (للسعر)", price: "سعر",
+      dollars: "دولارات", take: "آخذ", it: "هو / هي",
+      travel: "سفر", trip: "رحلة", airport: "مطار", plane: "طائرة",
+      passport: "جواز سفر", zoo: "حديقة حيوان", beach: "شاطئ", lion: "أسد",
+      elephant: "فيل", monkey: "قرد", sunny: "مشمس", weather: "طقس",
+      great: "رائع", awesome: "مذهل", wonderful: "عظيم", happy: "سعيد",
+      fine: "بخير", today: "اليوم", let: "دعنا", lets: "هيا بنا",
+      look: "انظر", where: "أين", going: "ذاهب", we: "نحن", they: "هم",
+      with: "مع", to: "إلى", the: "الـ", a: "", an: "", and: "و", or: "أو",
+      in: "في", on: "على", at: "عند / في", of: "من", do: "هل / يفعل",
+      very: "جداً", really: "حقاً", fun: "ممتع", ready: "جاهز",
+      excuse: "لو سمحت", sorry: "آسف", understand: "أفهم"
+    };
+
+    // =========================================================================
+    // 2. CURRICULUM (6 SCENARIOS x 2 AGE TRACKS = 12 LESSONS)
+    // =========================================================================
+    const SCENARIOS = [
+      {
+        id: "greetings",
+        icon: "👋",
+        titleAr: "التعارف والأصدقاء",
+        titleEn: "Meeting a Friend",
+        descAr: "كيف تُلقي التحية وتُعرّف بنفسك وتكسب أصدقاء جدد",
+        tipAr: "اسأل طفلك اليوم صباحاً بالإنجليزية: Good morning! How are you? وشجّعه يرد: I am happy!",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "Hello!", ar: "مرحباً!" },
+              { en: "My name is...", ar: "اسمي هو..." },
+              { en: "I am happy!", ar: "أنا سعيد!" },
+              { en: "Blue / Red", ar: "أزرق / أحمر" },
+              { en: "Bye-bye!", ar: "إلى اللقاء!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Hello! I am Yaya. What is your name?",
+                tutorAr: "مرحباً! أنا يايّا. ما اسمك؟",
+                expectedKeywords: ["name", "is", "i", "am", "hello", "hi"],
+                suggestions: [
+                  { en: "Hello! My name is Sara.", ar: "مرحباً! اسمي سارة." },
+                  { en: "Hi! I am Omar.", ar: "أهلاً! أنا عمر." }
+                ],
+                betterTip: "يمكنك أيضاً قول: Hello! My name is [اسمك]. Nice to meet you!",
+                praiseAr: "يا سلام! تعارف جميل جداً!"
+              },
+              {
+                tutorEn: "Nice to meet you! How are you today?",
+                tutorAr: "سعيد بلقائك! كيف حالك اليوم؟",
+                expectedKeywords: ["happy", "good", "fine", "great", "thank"],
+                suggestions: [
+                  { en: "I am happy!", ar: "أنا سعيد!" },
+                  { en: "I am good, thank you!", ar: "أنا بخير، شكراً لك!" }
+                ],
+                betterTip: "إضافة كلمة thank you في النهاية تجعل كلامك ألطف!",
+                praiseAr: "أحسنت يا بطل! إجابة رائعة!"
+              },
+              {
+                tutorEn: "Yay! What is your favorite color?",
+                tutorAr: "رائع! ما هو لونك المفضل؟",
+                expectedKeywords: ["blue", "red", "pink", "green", "yellow", "purple", "like", "color"],
+                suggestions: [
+                  { en: "I like blue!", ar: "أنا أحب اللون الأزرق!" },
+                  { en: "My favorite color is pink!", ar: "لوني المفضل هو الوردي!" }
+                ],
+                betterTip: "جملة كاملة رائعة: My favorite color is blue.",
+                praiseAr: "لون جميل جداً! نطقك يتحسن بسرعة!"
+              },
+              {
+                tutorEn: "I love that color too! See you soon! Say bye-bye!",
+                tutorAr: "أنا أحب هذا اللون أيضاً! أراك قريباً! قل وداعاً!",
+                expectedKeywords: ["bye", "goodbye", "see", "you"],
+                suggestions: [
+                  { en: "Bye-bye, Yaya!", ar: "وداعاً يا يايّا!" },
+                  { en: "See you soon!", ar: "أراك قريباً!" }
+                ],
+                betterTip: "يمكنك قول: Goodbye! See you soon!",
+                praiseAr: "ممتاز! أنهيت محادثة التعارف بنجاح!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "Nice to meet you", ar: "سعيد بلقائك" },
+              { en: "How old are you?", ar: "كم عمرك؟" },
+              { en: "I like playing...", ar: "أحب لعب..." },
+              { en: "Let's play together!", ar: "هيا نلعب معاً!" },
+              { en: "See you later!", ar: "أراك لاحقاً!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Hi there! I am Yaya, your English buddy. What is your name?",
+                tutorAr: "أهلاً بك! أنا يايّا، صديقك لتعلم الإنجليزية. ما اسمك؟",
+                expectedKeywords: ["name", "is", "am", "hi", "hello"],
+                suggestions: [
+                  { en: "Hi Yaya! My name is Omar. Nice to meet you!", ar: "أهلاً يايّا! اسمي عمر. سعيد بلقائك!" },
+                  { en: "Hello! I am Lina.", ar: "مرحباً! أنا لينا." }
+                ],
+                betterTip: "طريقة طبيعية رائعة: Hi! My name is ..., nice to meet you!",
+                praiseAr: "بداية ممتازة وواثقة!"
+              },
+              {
+                tutorEn: "Nice to meet you too! How old are you?",
+                tutorAr: "وأنا سعيد بلقائك أيضاً! كم عمرك؟",
+                expectedKeywords: ["years", "old", "seven", "eight", "nine", "ten", "six", "7", "8", "9", "10", "am"],
+                suggestions: [
+                  { en: "I am eight years old.", ar: "عمري ثماني سنوات." },
+                  { en: "I am nine years old!", ar: "عمري تسع سنوات!" }
+                ],
+                betterTip: "تذكّر أن نستخدم I am وليس I have عند ذكر العمر: I am 8 years old.",
+                praiseAr: "ممتاز! استخدمت صيغة العمر بشكل صحيح!"
+              },
+              {
+                tutorEn: "Awesome! What do you like to do for fun?",
+                tutorAr: "رائع! ماذا تحب أن تفعل للمتعة واللعب؟",
+                expectedKeywords: ["like", "love", "play", "football", "drawing", "reading", "games", "swimming", "riding"],
+                suggestions: [
+                  { en: "I like playing football with my friends.", ar: "أحب لعب كرة القدم مع أصدقائي." },
+                  { en: "I love drawing and reading books.", ar: "أحب الرسم وقراءة الكتب." }
+                ],
+                betterTip: "جرب إضافة مع من تلعب: I like playing football with my friends.",
+                praiseAr: "هواية رائعة وجملة إنجليزية جميلة!"
+              },
+              {
+                tutorEn: "That sounds so much fun! Would you like to play together later?",
+                tutorAr: "هذا يبدو ممتعاً جداً! هل تود أن نلعب معاً لاحقاً؟",
+                expectedKeywords: ["yes", "sure", "love", "great", "play", "idea", "lets"],
+                suggestions: [
+                  { en: "Yes, I would love to! Let's play later.", ar: "نعم، يسعدني ذلك! هيا نلعب لاحقاً." },
+                  { en: "Sure! That is a great idea!", ar: "بالتأكيد! إنها فكرة رائعة!" }
+                ],
+                betterTip: "التعبير Yes, I would love to! يجعل كلامك مهذباً جداً.",
+                praiseAr: "مذهل! أصبحت تتحدث كالأبطال!"
+              },
+              {
+                tutorEn: "Great! Have a wonderful day! See you later!",
+                tutorAr: "عظيم! أتمنى لك يوماً رائعاً! أراك لاحقاً!",
+                expectedKeywords: ["bye", "goodbye", "see", "later", "thank", "you"],
+                suggestions: [
+                  { en: "Thank you! See you later, Yaya!", ar: "شكراً لك! أراك لاحقاً يا يايّا!" },
+                  { en: "Goodbye! Have a nice day too!", ar: "إلى اللقاء! وأنت أيضاً أتمنى لك يوماً لطيفاً!" }
+                ],
+                betterTip: "رد لطيف جداً: Thank you! You too, see you later!",
+                praiseAr: "بطل حقيقي! أكملت المحادثة بإتقان!"
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: "family",
+        icon: "🏠",
+        titleAr: "العائلة والبيت",
+        titleEn: "My Family & Home",
+        descAr: "التحدث عن أمك وأبيك وإخوتك والحيوانات الأليفة في البيت",
+        tipAr: "اطلب من طفلك الإشارة إلى أفراد العائلة وقول: This is my mom / This is my dad.",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "Mom / Dad", ar: "أمي / أبي" },
+              { en: "Brother / Sister", ar: "أخ / أخت" },
+              { en: "Cat / Dog", ar: "قطة / كلب" },
+              { en: "I love my family", ar: "أنا أحب عائلتي" }
+            ],
+            turns: [
+              {
+                tutorEn: "Look at this cozy home! Who is in your family?",
+                tutorAr: "انظر إلى هذا البيت الدافئ! من يوجد في عائلتك؟",
+                expectedKeywords: ["mom", "dad", "brother", "sister", "family", "mother", "father"],
+                suggestions: [
+                  { en: "My mom and my dad!", ar: "أمي وأبي!" },
+                  { en: "Mom, dad, and my brother.", ar: "أمي وأبي وأخي." }
+                ],
+                betterTip: "رائع! يمكنك القول: I have a mom, a dad, and a brother.",
+                praiseAr: "ما أجمل عائلتك! نطق رائع!"
+              },
+              {
+                tutorEn: "Do you like cats or dogs?",
+                tutorAr: "هل تحب القطط أم الكلاب؟",
+                expectedKeywords: ["cat", "cats", "dog", "dogs", "like", "love"],
+                suggestions: [
+                  { en: "I like cats!", ar: "أنا أحب القطط!" },
+                  { en: "I like dogs!", ar: "أنا أحب الكلاب!" }
+                ],
+                betterTip: "لإضافة وصف لطيف: I like cute little cats!",
+                praiseAr: "يا للطف! إجابة واضحة جداً!"
+              },
+              {
+                tutorEn: "Me too! Do you love your family?",
+                tutorAr: "وأنا أيضاً! هل تحب عائلتك؟",
+                expectedKeywords: ["yes", "love", "family", "my"],
+                suggestions: [
+                  { en: "Yes! I love my family!", ar: "نعم! أنا أحب عائلتي!" },
+                  { en: "I love my mom and dad!", ar: "أنا أحب أمي وأبي!" }
+                ],
+                betterTip: "جملة جميلة جداً: Yes, I love my family so much!",
+                praiseAr: "أنت رائع جداً يا صغيري!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "I have one brother", ar: "لدي أخ واحد" },
+              { en: "We play together", ar: "نلعب معاً" },
+              { en: "On the weekend", ar: "في عطلة نهاية الأسبوع" },
+              { en: "My favorite room", ar: "غرفتي المفضلة" }
+            ],
+            turns: [
+              {
+                tutorEn: "Tell me about your family! Do you have any brothers or sisters?",
+                tutorAr: "أخبرني عن عائلتك! هل لديك إخوة أو أخوات؟",
+                expectedKeywords: ["brother", "sister", "brothers", "sisters", "have", "one", "two", "yes", "no"],
+                suggestions: [
+                  { en: "Yes, I have one brother and one sister.", ar: "نعم، لدي أخ واحد وأخت واحدة." },
+                  { en: "I have two brothers!", ar: "لدي أخوان!" }
+                ],
+                betterTip: "ممتاز! تذكّر إضافة s للجمع: two brothers / two sisters.",
+                praiseAr: "إجابة مرتبة وصحيحة جداً!"
+              },
+              {
+                tutorEn: "How fun! What do you and your family do on the weekend?",
+                tutorAr: "كم هذا ممتع! ماذا تفعل أنت وعائلتك في عطلة نهاية الأسبوع؟",
+                expectedKeywords: ["go", "park", "play", "eat", "visit", "watch", "home", "together", "we"],
+                suggestions: [
+                  { en: "We go to the park and play together.", ar: "نذهب إلى الحديقة ونلعب معاً." },
+                  { en: "We visit our grandma and eat dinner.", ar: "نزور جدتنا ونتناول العشاء." }
+                ],
+                betterTip: "جملة نموذجية: On the weekend, we go to the park together.",
+                praiseAr: "يا سلام على الجملة الكاملة!"
+              },
+              {
+                tutorEn: "That sounds wonderful! Do you help your mom or dad at home?",
+                tutorAr: "هذا يبدو رائعاً! هل تساعد أمك أو أباك في البيت؟",
+                expectedKeywords: ["yes", "help", "clean", "room", "mom", "dad", "always", "bed"],
+                suggestions: [
+                  { en: "Yes, I clean my room and help my mom.", ar: "نعم، أنظف غرفتي وأساعد أمي." },
+                  { en: "Yes! I always help my dad.", ar: "نعم! أنا دائماً أساعد أبي." }
+                ],
+                betterTip: "إضافة كلمة always (دائماً) تجعل الجملة أغنى وأجمل!",
+                praiseAr: "بطل متعاون ونطقك ممتاز!"
+              },
+              {
+                tutorEn: "You are such a great helper! What do you love most about your family?",
+                tutorAr: "أنت مساعد رائع! ما أكثر شيء تحبه في عائلتك؟",
+                expectedKeywords: ["love", "kind", "fun", "play", "happy", "together", "family"],
+                suggestions: [
+                  { en: "They are very kind and we are happy together.", ar: "إنهم لطفاء جداً ونحن سعداء معاً." },
+                  { en: "I love playing games with my family.", ar: "أحب لعب الألعاب مع عائلتي." }
+                ],
+                betterTip: "تعبير جميل جداً: I love spending time with my family!",
+                praiseAr: "أبدعت في درس العائلة!"
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: "school",
+        icon: "🏫",
+        titleAr: "في المدرسة",
+        titleEn: "At School",
+        descAr: "الحقيبة المدرسية، المواد المفضلة، والاستئذان المهذب في الصف",
+        tipAr: "درّب طفلك قبل المدرسة أن يسمّي 3 أشياء في حقيبته بالإنجليزية: book, pencil, bag.",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "School bag", ar: "حقيبة المدرسة" },
+              { en: "Book / Pencil", ar: "كتاب / قلم رصاص" },
+              { en: "Teacher", ar: "معلمة / معلم" },
+              { en: "Let's read!", ar: "هيا نقرأ!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Good morning! Welcome to school! What is in your bag?",
+                tutorAr: "صباح الخير! أهلاً بك في المدرسة! ماذا يوجد في حقيبتك؟",
+                expectedKeywords: ["book", "pencil", "pen", "bag", "notebook", "lunch", "have"],
+                suggestions: [
+                  { en: "I have a book and a pencil.", ar: "لدي كتاب وقلم رصاص." },
+                  { en: "A big book!", ar: "كتاب كبير!" }
+                ],
+                betterTip: "يمكنك قول: In my bag, I have a book and a pencil.",
+                praiseAr: "رائع يا ذكي! إجابة جميلة!"
+              },
+              {
+                tutorEn: "Great! Do you like to draw or read?",
+                tutorAr: "ممتاز! هل تحب الرسم أم القراءة؟",
+                expectedKeywords: ["draw", "read", "like", "both", "love"],
+                suggestions: [
+                  { en: "I like to draw!", ar: "أنا أحب الرسم!" },
+                  { en: "I like to read books!", ar: "أنا أحب قراءة الكتب!" }
+                ],
+                betterTip: "كلمة both تعني كلاهما: I like both!",
+                praiseAr: "فنان وقارئ صغير رائع!"
+              },
+              {
+                tutorEn: "Awesome! Are you ready to learn English?",
+                tutorAr: "مذهل! هل أنت جاهز لتعلم الإنجليزية؟",
+                expectedKeywords: ["yes", "ready", "am", "lets", "go"],
+                suggestions: [
+                  { en: "Yes, I am ready!", ar: "نعم، أنا جاهز!" },
+                  { en: "Yes! Let's go!", ar: "نعم! هيا بنا!" }
+                ],
+                betterTip: "نطق ممتاز لـ I am ready!",
+                praiseAr: "نجم الصف الأول! أحسنت!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "Favorite subject", ar: "المادة المفضلة" },
+              { en: "May I ask a question?", ar: "هل يمكنني طرح سؤال؟" },
+              { en: "Can you help me, please?", ar: "هل يمكنك مساعدتي من فضلك؟" },
+              { en: "Break time", ar: "وقت الاستراحة" }
+            ],
+            turns: [
+              {
+                tutorEn: "Welcome to class! What is your favorite subject at school?",
+                tutorAr: "أهلاً بك في الصف! ما هي مادتك المفضلة في المدرسة؟",
+                expectedKeywords: ["math", "english", "science", "art", "sport", "favorite", "subject", "like"],
+                suggestions: [
+                  { en: "My favorite subject is English!", ar: "مادتي المفضلة هي الإنجليزية!" },
+                  { en: "I like math and science.", ar: "أحب الرياضيات والعلوم." }
+                ],
+                betterTip: "يمكنك إضافة السبب: My favorite subject is science because it is fun!",
+                praiseAr: "إجابة متميزة جداً!"
+              },
+              {
+                tutorEn: "Imagine you do not understand a question. How do you ask your teacher politely?",
+                tutorAr: "تخيّل أنك لم تفهم سؤالاً. كيف تطلب من معلمك المساعدة بأدب؟",
+                expectedKeywords: ["help", "please", "can", "may", "excuse", "teacher", "understand"],
+                suggestions: [
+                  { en: "Excuse me teacher, can you help me please?", ar: "لو سمحت يا أستاذ، هل يمكنك مساعدتي من فضلك؟" },
+                  { en: "May I ask a question, please?", ar: "هل يمكنني طرح سؤال من فضلك؟" }
+                ],
+                betterTip: "البدء بـ Excuse me أو May I يظهر أدباً رفيعاً بالإنجليزية.",
+                praiseAr: "مؤدب وذكي جداً! عبارة ممتازة!"
+              },
+              {
+                tutorEn: "Of course I can help you! What do you do during break time?",
+                tutorAr: "بالطبع يمكنني مساعدتك! ماذا تفعل خلال وقت الاستراحة؟",
+                expectedKeywords: ["eat", "snack", "play", "friends", "talk", "run", "sandwich"],
+                suggestions: [
+                  { en: "I eat my snack and play with my friends.", ar: "آكل وجبتي الخفيفة وألعب مع أصدقائي." },
+                  { en: "I talk and play football with my classmates.", ar: "أتحدث وألعب كرة القدم مع زملائي." }
+                ],
+                betterTip: "كلمة classmates تعني زملاء الصف — كلمة جميلة للاستخدام!",
+                praiseAr: "تقدم ملحوظ في تكوين الجمل!"
+              },
+              {
+                tutorEn: "Class is over! What do you say to your teacher before going home?",
+                tutorAr: "انتهت الحصة! ماذا تقول لمعلمك قبل العودة إلى البيت؟",
+                expectedKeywords: ["thank", "goodbye", "bye", "see", "tomorrow", "teacher"],
+                suggestions: [
+                  { en: "Thank you, teacher! See you tomorrow!", ar: "شكراً لك يا أستاذ! أراك غداً!" },
+                  { en: "Goodbye, teacher! Have a great day!", ar: "إلى اللقاء يا أستاذ! يوم سعيد!" }
+                ],
+                betterTip: "عبارة See you tomorrow! رائعة لنهاية اليوم الدراسي.",
+                praiseAr: "أحسنت يا بطل المدرسة!"
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: "restaurant",
+        icon: "🍕",
+        titleAr: "في المطعم",
+        titleEn: "At the Restaurant",
+        descAr: "طلب الطعام والعصير بأدب وشكر النادل عند الانتهاء",
+        tipAr: "عند وجبة الغداء اليوم، شجّع طفلك يقول: Can I have some water, please? و Yummy!",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "Pizza / Burger", ar: "بيتزا / برجر" },
+              { en: "Water / Juice", ar: "ماء / عصير" },
+              { en: "Please", ar: "من فضلك" },
+              { en: "Yummy!", ar: "لذيذ!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Welcome to Yaya's Cafe! Are you hungry? Pizza or burger?",
+                tutorAr: "أهلاً بك في مطعم يايّا! هل أنت جائع؟ بيتزا أم برجر؟",
+                expectedKeywords: ["pizza", "burger", "chicken", "please", "want", "like"],
+                suggestions: [
+                  { en: "Pizza, please!", ar: "بيتزا، من فضلك!" },
+                  { en: "I want a burger, please!", ar: "أريد برجر، من فضلك!" }
+                ],
+                betterTip: "الأدب مهم: دائماً أضف كلمة please!",
+                praiseAr: "طلب لذيذ ومهذب جداً!"
+              },
+              {
+                tutorEn: "Great choice! What would you like to drink? Water or juice?",
+                tutorAr: "اختيار رائع! ماذا تحب أن تشرب؟ ماء أم عصير؟",
+                expectedKeywords: ["water", "juice", "milk", "orange", "apple", "please"],
+                suggestions: [
+                  { en: "Orange juice, please!", ar: "عصير برتقال، من فضلك!" },
+                  { en: "Water, please!", ar: "ماء، من فضلك!" }
+                ],
+                betterTip: "جرب قول: I would like orange juice, please.",
+                praiseAr: "شاطر جداً! نطق واضح وجميل!"
+              },
+              {
+                tutorEn: "Here is your food! How does it taste?",
+                tutorAr: "تفضل طعامك! كيف طعمه؟",
+                expectedKeywords: ["yummy", "good", "delicious", "thank", "love", "great"],
+                suggestions: [
+                  { en: "Yummy! Thank you!", ar: "لذيذ! شكراً لك!" },
+                  { en: "It is so good! Thanks!", ar: "إنه لذيذ جداً! شكراً!" }
+                ],
+                betterTip: "كلمة Delicious تعني شهي ولذيذ جداً!",
+                praiseAr: "صحتين وعافية يا بطل!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "I would like...", ar: "أودّ الحصول على..." },
+              { en: "Can I have the menu?", ar: "هل يمكنني رؤية القائمة؟" },
+              { en: "It was delicious!", ar: "كان شهياً جداً!" },
+              { en: "Can we have the bill?", ar: "هل يمكننا الحصول على الحساب؟" }
+            ],
+            turns: [
+              {
+                tutorEn: "Good evening! Welcome to our restaurant. Are you ready to order?",
+                tutorAr: "مساء الخير! أهلاً بكم في مطعمنا. هل أنتم مستعدون للطلب؟",
+                expectedKeywords: ["yes", "ready", "would", "like", "have", "pizza", "chicken", "burger", "menu"],
+                suggestions: [
+                  { en: "Yes, I would like chicken and salad, please.", ar: "نعم، أودّ دجاجاً وسلطة من فضلك." },
+                  { en: "Yes! Can I have a cheese pizza, please?", ar: "نعم! هل يمكنني الحصول على بيتزا جبن من فضلك؟" }
+                ],
+                betterTip: "استخدام I would like... أكثر تهذيباً من I want...",
+                praiseAr: "طلب احترافي ومهذب جداً!"
+              },
+              {
+                tutorEn: "Sure! Would you like anything to drink with your meal?",
+                tutorAr: "بالتأكيد! هل تودّ أي شيء للشرب مع وجبتك؟",
+                expectedKeywords: ["water", "juice", "milk", "orange", "apple", "please", "like", "have"],
+                suggestions: [
+                  { en: "Can I have fresh orange juice, please?", ar: "هل يمكنني الحصول على عصير برتقال طازج من فضلك؟" },
+                  { en: "I would like a glass of water, please.", ar: "أودّ كوب ماء من فضلك." }
+                ],
+                betterTip: "عبارة a glass of water (كوب ماء) طبيعية ومفيدة جداً!",
+                praiseAr: "ممتاز! لغتك سلسة وجميلة!"
+              },
+              {
+                tutorEn: "Here is your meal! Enjoy! Wait... how was the food?",
+                tutorAr: "تفضل وجبتك! بالهناء والشفاء! كيف كان الطعام؟",
+                expectedKeywords: ["delicious", "yummy", "great", "good", "amazing", "thank", "loved"],
+                suggestions: [
+                  { en: "It was delicious! Thank you very much.", ar: "كان شهياً جداً! شكراً جزيلاً لك." },
+                  { en: "The food is amazing, thanks!", ar: "الطعام مذهل، شكراً!" }
+                ],
+                betterTip: "يمكنك أيضاً القول: Everything was delicious!",
+                praiseAr: "إجابة رائعة ومفعمة بالثقة!"
+              },
+              {
+                tutorEn: "I am so glad you liked it! Would you like anything else?",
+                tutorAr: "يسعدني جداً أنه أعجبك! هل تودّ أي شيء آخر؟",
+                expectedKeywords: ["no", "thank", "bill", "check", "please", "ice", "cream", "dessert"],
+                suggestions: [
+                  { en: "No thank you. Can we have the bill, please?", ar: "لا شكراً. هل يمكننا الحصول على الحساب من فضلك؟" },
+                  { en: "Yes! Can I have some ice cream, please?", ar: "نعم! هل يمكنني الحصول على بعض الآيس كريم من فضلك؟" }
+                ],
+                betterTip: "رائع! تعلّمت إدارة حوار مطعم كامل بالإنجليزية!",
+                praiseAr: "نجحت في تحدي المطعم بامتياز!"
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: "shopping",
+        icon: "🛒",
+        titleAr: "التسوق والمتجر",
+        titleEn: "At the Shop",
+        descAr: "شراء الفواكه والألعاب والسؤال عن اللون والسعر",
+        tipAr: "العب مع طفلك لعبة (البائع والمشتري) بالبيت لمدة 3 دقائق باستخدام: How much is it?",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "Apple / Banana", ar: "تفاحة / موزة" },
+              { en: "Ball / Car", ar: "كرة / سيارة" },
+              { en: "Here you go!", ar: "تفضل!" },
+              { en: "Thank you!", ar: "شكراً لك!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Hello! Welcome to the Toy Shop! What toy do you want? A ball or a car?",
+                tutorAr: "مرحباً! أهلاً بك في متجر الألعاب! أي لعبة تريد؟ كرة أم سيارة؟",
+                expectedKeywords: ["ball", "car", "doll", "toy", "please", "want"],
+                suggestions: [
+                  { en: "A ball, please!", ar: "كرة، من فضلك!" },
+                  { en: "I want a red car, please!", ar: "أريد سيارة حمراء، من فضلك!" }
+                ],
+                betterTip: "رائع! إضافة اللون قبل الاسم مثل red car أو blue ball ممتازة!",
+                praiseAr: "اختيار جميل يا بطل!"
+              },
+              {
+                tutorEn: "What color do you want? Red, blue, or yellow?",
+                tutorAr: "أي لون تريد؟ أحمر، أزرق، أم أصفر؟",
+                expectedKeywords: ["red", "blue", "yellow", "green", "pink", "please"],
+                suggestions: [
+                  { en: "Blue, please!", ar: "أزرق، من فضلك!" },
+                  { en: "Yellow, please!", ar: "أصفر، من فضلك!" }
+                ],
+                betterTip: "جملة كاملة: I want the blue one, please.",
+                praiseAr: "ممتاز! نطقت اللون بدقة!"
+              },
+              {
+                tutorEn: "Here you go! Enjoy your new toy!",
+                tutorAr: "تفضل! استمتع بلعبتك الجديدة!",
+                expectedKeywords: ["thank", "thanks", "bye", "happy"],
+                suggestions: [
+                  { en: "Thank you! Bye-bye!", ar: "شكراً لك! وداعاً!" },
+                  { en: "Thanks! I love it!", ar: "شكراً! أحببتها كثيراً!" }
+                ],
+                betterTip: "قول Thank you! I love it! يعبّر عن فرحتك بشكل رائع!",
+                praiseAr: "متسوق صغير رائع!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "I am looking for...", ar: "أنا أبحث عن..." },
+              { en: "How much is it?", ar: "كم سعره؟" },
+              { en: "I will take it!", ar: "سآخذه!" },
+              { en: "Do you have a bigger one?", ar: "هل لديك مقاس أكبر؟" }
+            ],
+            turns: [
+              {
+                tutorEn: "Hello! Welcome to Sunny Market. How can I help you today?",
+                tutorAr: "مرحباً! أهلاً بك في متجر الشمس. كيف يمكنني مساعدتك اليوم؟",
+                expectedKeywords: ["looking", "want", "buy", "need", "apple", "apples", "toy", "ball", "bag", "shoes", "please"],
+                suggestions: [
+                  { en: "Hi! I am looking for a blue backpack.", ar: "أهلاً! أنا أبحث عن حقيبة ظهر زرقاء." },
+                  { en: "Hello! I want to buy some apples and bananas.", ar: "مرحباً! أريد شراء بعض التفاح والموز." }
+                ],
+                betterTip: "عبارة I am looking for... (أنا أبحث عن...) ممتازة في أي متجر!",
+                praiseAr: "بداية رائعة لمحادثة التسوق!"
+              },
+              {
+                tutorEn: "We have them right here! Do you want to ask about the price?",
+                tutorAr: "لدينا ما تبحث عنه هنا! هل تريد أن تسأل عن السعر؟",
+                expectedKeywords: ["how", "much", "price", "cost", "it", "they"],
+                suggestions: [
+                  { en: "How much is it, please?", ar: "كم سعره من فضلك؟" },
+                  { en: "How much does it cost?", ar: "كم يكلّف هذا؟" }
+                ],
+                betterTip: "السؤال الذهبي في التسوق: How much is it?",
+                praiseAr: "سؤال صحيح ومباشر جداً!"
+              },
+              {
+                tutorEn: "It is ten dollars! Would you like to buy it?",
+                tutorAr: "سعره عشرة دولارات! هل تودّ شراءه؟",
+                expectedKeywords: ["yes", "take", "buy", "it", "here", "please", "thank"],
+                suggestions: [
+                  { en: "Yes, I will take it! Here is the money.", ar: "نعم، سآخذه! تفضل النقود." },
+                  { en: "Yes, please! I will buy it.", ar: "نعم من فضلك! سأشتريه." }
+                ],
+                betterTip: "عبارة I will take it! هي الأكثر استخداماً لدى المتحدثين الأصليين.",
+                praiseAr: "ممتاز يا متسوقنا الذكي!"
+              },
+              {
+                tutorEn: "Here is your bag and your change. Have a nice day!",
+                tutorAr: "تفضل حقيبتك وباقي النقود. أتمنى لك يوماً لطيفاً!",
+                expectedKeywords: ["thank", "thanks", "you", "bye", "too", "goodbye"],
+                suggestions: [
+                  { en: "Thank you very much! Have a nice day too!", ar: "شكراً جزيلاً! وأنت أيضاً يوم لطيف!" },
+                  { en: "Thanks! Goodbye!", ar: "شكراً! إلى اللقاء!" }
+                ],
+                betterTip: "رد مهذب ورائع: Thank you! You too!",
+                praiseAr: "أكملت تحدي التسوق ببراعة!"
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: "travel",
+        icon: "✈️",
+        titleAr: "السفر والحديقة",
+        titleEn: "Travel & Adventure",
+        descAr: "الذهاب في رحلة، حديقة الحيوانات، الطقس، والركوب بالطائرة",
+        tipAr: "عند الخروج بالسيارة، اسأل طفلك: Where are we going? و What do you see?",
+        tracks: {
+          kids46: {
+            levelLabel: "براعم 4–6",
+            vocab: [
+              { en: "Zoo / Park / Beach", ar: "حديقة حيوان / حديقة / شاطئ" },
+              { en: "Lion / Elephant", ar: "أسد / فيل" },
+              { en: "Big / Small", ar: "كبير / صغير" },
+              { en: "It is sunny!", ar: "الجو مشمس!" }
+            ],
+            turns: [
+              {
+                tutorEn: "Let's go on a fun trip! Where do you want to go? The zoo or the beach?",
+                tutorAr: "هيا نذهب في رحلة ممتعة! أين تريد أن تذهب؟ حديقة الحيوان أم الشاطئ؟",
+                expectedKeywords: ["zoo", "beach", "park", "go", "want"],
+                suggestions: [
+                  { en: "Let's go to the zoo!", ar: "هيا نذهب إلى حديقة الحيوان!" },
+                  { en: "I want to go to the beach!", ar: "أريد أن أذهب إلى الشاطئ!" }
+                ],
+                betterTip: "عبارة Let's go to... رائعة وممتعة!",
+                praiseAr: "يا للروعة! رحلة مشوّقة!"
+              },
+              {
+                tutorEn: "Look! We see an elephant and a lion! Which animal do you see?",
+                tutorAr: "انظر! نرى فيلاً وأسداً! أي حيوان تراه؟",
+                expectedKeywords: ["elephant", "lion", "monkey", "big", "see", "animal"],
+                suggestions: [
+                  { en: "I see a big elephant!", ar: "أرى فيلاً كبيراً!" },
+                  { en: "Look! A lion!", ar: "انظر! أسد!" }
+                ],
+                betterTip: "جملة ممتازة: I see a big elephant!",
+                praiseAr: "مستكشف صغير رائع!"
+              },
+              {
+                tutorEn: "Look at the sky! Is it sunny today?",
+                tutorAr: "انظر إلى السماء! هل الجو مشمس اليوم؟",
+                expectedKeywords: ["yes", "sunny", "nice", "good", "hot", "warm"],
+                suggestions: [
+                  { en: "Yes! It is sunny today!", ar: "نعم! الجو مشمس اليوم!" },
+                  { en: "Yes, it is a nice day!", ar: "نعم، إنه يوم لطيف!" }
+                ],
+                betterTip: "ممتاز! It is sunny today!",
+                praiseAr: "أبدعت في رحلتنا يا بطل!"
+              }
+            ]
+          },
+          kids710: {
+            levelLabel: "أبطال 7–10",
+            vocab: [
+              { en: "Where are you traveling?", ar: "إلى أين تسافر؟" },
+              { en: "Here is my passport", ar: "تفضل جواز سفري" },
+              { en: "I am excited!", ar: "أنا متحمس!" },
+              { en: "By plane / By car", ar: "بالطائرة / بالسيارة" }
+            ],
+            turns: [
+              {
+                tutorEn: "Welcome to the airport! Where are you traveling today?",
+                tutorAr: "أهلاً بك في المطار! إلى أين تسافر اليوم؟",
+                expectedKeywords: ["going", "traveling", "to", "london", "dubai", "beach", "trip", "family", "visiting", "amman"],
+                suggestions: [
+                  { en: "I am traveling to Dubai with my family!", ar: "أنا مسافر إلى دبي مع عائلتي!" },
+                  { en: "We are going to the beach for a fun trip!", ar: "نحن ذاهبون إلى الشاطئ في رحلة ممتعة!" }
+                ],
+                betterTip: "استخدام I am traveling to... رائع جداً في المطار!",
+                praiseAr: "رحلة سعيدة! إجابة جميلة جداً!"
+              },
+              {
+                tutorEn: "How exciting! May I see your passport and ticket, please?",
+                tutorAr: "كم هذا مشوّق! هل يمكنني رؤية جواز سفرك وتذكرتك من فضلك؟",
+                expectedKeywords: ["here", "passport", "ticket", "yes", "sure", "you", "go"],
+                suggestions: [
+                  { en: "Sure! Here is my passport.", ar: "بالتأكيد! تفضل جواز سفري." },
+                  { en: "Yes, here you go!", ar: "نعم، تفضل!" }
+                ],
+                betterTip: "عبارة Here is my passport مفيدة في كل سفرة حقيقية!",
+                praiseAr: "مسافر محترف ومؤدب!"
+              },
+              {
+                tutorEn: "Thank you! Are you excited to fly on the plane?",
+                tutorAr: "شكراً لك! هل أنت متحمس للركوب في الطائرة؟",
+                expectedKeywords: ["yes", "excited", "happy", "love", "plane", "window", "fun"],
+                suggestions: [
+                  { en: "Yes, I am very excited! I love sitting by the window.", ar: "نعم، أنا متحمس جداً! أحب الجلوس بجانب النافذة." },
+                  { en: "Yes! Flying on a plane is so fun!", ar: "نعم! السفر بالطائرة ممتع جداً!" }
+                ],
+                betterTip: "تعبير sitting by the window (الجلوس بجانب النافذة) رائع جداً!",
+                praiseAr: "تعبير رائع وثقة عالية!"
+              },
+              {
+                tutorEn: "Have a safe and wonderful flight! Enjoy your vacation!",
+                tutorAr: "أتمنى لك رحلة آمنة ورائعة! استمتع بعطلتك!",
+                expectedKeywords: ["thank", "thanks", "goodbye", "bye", "you"],
+                suggestions: [
+                  { en: "Thank you very much! Goodbye!", ar: "شكراً جزيلاً لك! إلى اللقاء!" },
+                  { en: "Thanks! Have a nice day!", ar: "شكراً! أتمنى لك يوماً لطيفاً!" }
+                ],
+                betterTip: "ممتاز! أصبحت جاهزاً للتحدث بالإنجليزية في السفر!",
+                praiseAr: "وسام المستكشف لك اليوم!"
+              }
+            ]
+          }
+        }
+      }
+    ];
+
+    const BADGES = [
+      { id: "first_lesson", icon: "🌟", name: "أول محادثة", desc: "أكملت أول درس محادثة" },
+      { id: "mic_star", icon: "🎤", name: "نجم النطق", desc: "تحدثت بالميكروفون وحصلت على 80%+" },
+      { id: "three_lessons", icon: "🔥", name: "متحدث نشيط", desc: "أكملت 3 مواقف مختلفة" },
+      { id: "star_collector", icon: "🏆", name: "بطل النجوم", desc: "جمعت 15 نجمة أو أكثر" },
+      { id: "all_scenarios", icon: "👑", name: "بطل ياي تالك", desc: "أكملت جميع المواقف الستة" }
+    ];
+
+    const AVATARS = ["🦋", "🦁", "🚀", "🐼", "🦄", "⚽", "🐱", "🦖"];
+
+    // =========================================================================
+    // 3. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "yaytalk_kids_v2";
+
+    function createDefaultState() {
+      return {
+        activeProfileId: "kid_sara",
+        soundEnabled: true,
+        slowSpeech: false,
+        showArabicAlways: true,
+        darkMode: false,
+        profiles: [
+          {
+            id: "kid_sara",
+            name: "سارة",
+            avatar: "🦋",
+            ageGroup: "kids46",
+            stars: 0,
+            completed: {},
+            wordsPracticed: [],
+            history: [],
+            badges: [],
+            dailyDone: 0
+          },
+          {
+            id: "kid_omar",
+            name: "عمر",
+            avatar: "🚀",
+            ageGroup: "kids710",
+            stars: 0,
+            completed: {},
+            wordsPracticed: [],
+            history: [],
+            badges: [],
+            dailyDone: 0
+          }
+        ]
+      };
+    }
+
+    let appState = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return createDefaultState();
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function getActiveProfile() {
+      return appState.profiles.find(p => p.id === appState.activeProfileId) || appState.profiles[0];
+    }
+
+    let currentTab = "home";
+    let activeSession = null;
+    let freeTalkMessages = [
+      {
+        role: "tutor",
+        en: "Hi friend! Let's chat freely in English! You can tell me your name, your favorite food, or ask me anything!",
+        ar: "أهلاً يا صديقي! هيا نتحدث بحرية بالإنجليزية! يمكنك إخباري باسمك أو طعامك المفضل أو سؤالي أي شيء!"
+      }
+    ];
+    let tutorMood = "idle";
+    let isListening = false;
+    let activeRecognition = null;
+    let selectedNewAge = "kids46";
+    let selectedNewAvatar = "🦁";
+
+    // =========================================================================
+    // 4. BULLETPROOF AUDIO, TTS & MICROPHONE ENGINE (Android / iOS / Desktop)
+    // =========================================================================
+    let audioCtx = null;
+    let audioUnlocked = false;
+    let cachedVoices = [];
+    window.__activeUtter = null; // Prevent Chrome/Safari GC bug
+
+    function refreshVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (list && list.length > 0) cachedVoices = list;
+      } catch (e) {}
+      return cachedVoices;
+    }
+
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    // Unlock Web Audio + iOS Safari TTS on very first user gesture
+    function unlockAudioOnGesture() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+      } catch (e) {}
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.resume();
+          refreshVoices();
+        }
+      } catch (e) {}
+    }
+    window.addEventListener("pointerdown", unlockAudioOnGesture, { once: true, passive: true });
+    window.addEventListener("click", unlockAudioOnGesture, { once: true, passive: true });
+
+    function playChime(type) {
+      if (!appState.soundEnabled) return false;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === "fanfare" ? [523.25, 659.25, 783.99, 1046.5]
+                    : type === "success" ? [523.25, 659.25, 783.99]
+                    : type === "soft" ? [440, 523.25]
+                    : [523.25];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.3);
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function pickBestEnglishVoice() {
+      const voices = cachedVoices.length ? cachedVoices : refreshVoices();
+      if (!voices.length) return null;
+      return (
+        voices.find(v => /en[-_]US/i.test(v.lang) && /Google US English|Samantha|Aria|Jenny|Zira|Natural/i.test(v.name)) ||
+        voices.find(v => /en[-_]US/i.test(v.lang) && v.localService) ||
+        voices.find(v => /en[-_]US/i.test(v.lang)) ||
+        voices.find(v => /^en[-_]/i.test(v.lang)) ||
+        null
+      );
+    }
+
+    function speakEnglish(text, forceSlow = false, callbacks = {}) {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        showNoticeToast("⚠️", "المتصفح لا يدعم النطق الصوتي — جرب فتح الرابط في Chrome أو Safari");
+        if (callbacks.onError) callbacks.onError("غير مدعوم في هذا المتصفح");
+        return;
+      }
+
+      const synth = window.speechSynthesis;
+      const runSpeak = () => {
+        try {
+          synth.resume();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          const prof = getActiveProfile();
+          utter.rate = (forceSlow || appState.slowSpeech) ? 0.74 : (prof.ageGroup === "kids46" ? 0.85 : 0.94);
+          utter.pitch = 1.05;
+          utter.volume = 1;
+
+          const voice = pickBestEnglishVoice();
+          if (voice) utter.voice = voice;
+
+          window.__activeUtter = utter;
+
+          utter.onstart = () => {
+            tutorMood = "speaking";
+            updateMascotDOM();
+            if (callbacks.onStart) callbacks.onStart(voice ? voice.name : "System English");
+          };
+          utter.onend = () => {
+            window.__activeUtter = null;
+            if (tutorMood === "speaking") {
+              tutorMood = "idle";
+              updateMascotDOM();
+            }
+            if (callbacks.onEnd) callbacks.onEnd();
+          };
+          utter.onerror = (ev) => {
+            window.__activeUtter = null;
+            tutorMood = "idle";
+            updateMascotDOM();
+            if (ev.error && ev.error !== "canceled" && ev.error !== "interrupted") {
+              if (callbacks.onError) callbacks.onError(ev.error);
+            }
+          };
+
+          synth.speak(utter);
+        } catch (e) {
+          if (callbacks.onError) callbacks.onError(e.message || "خطأ في النطق");
+        }
+      };
+
+      // Fix Chrome cancel+speak race condition while keeping iOS gesture synchronous when idle
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+        setTimeout(runSpeak, 65);
+      } else {
+        runSpeak();
+      }
+    }
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    function startVoiceCapture(onResult, onError, onLiveText) {
+      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        onError("الميكروفون يعمل فقط على رابط آمن HTTPS (مثل GitHub Pages).");
+        return;
+      }
+      if (!SpeechRecognitionAPI) {
+        onError("هذا المتصفح لا يدعم التعرّف على الصوت — استخدم Google Chrome أو Safari الحديث، أو اختر جملة جاهزة بالأسفل.");
+        return;
+      }
+
+      if (isListening && activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        return;
+      }
+
+      try {
+        if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+
+        const rec = new SpeechRecognitionAPI();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+        rec.continuous = false;
+
+        activeRecognition = rec;
+        isListening = true;
+        tutorMood = "listening";
+        updateMascotDOM();
+        updateMicUI(true, "أستمع إليك الآن... تحدّث بالإنجليزية!");
+
+        let finalTranscript = "";
+        let lastInterim = "";
+        let hadError = false;
+
+        rec.onresult = (event) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t + " ";
+            else interim += t;
+          }
+          if (interim.trim()) lastInterim = interim.trim();
+          const live = (finalTranscript + interim).trim();
+          if (live) {
+            updateMicUI(true, live);
+            if (onLiveText) onLiveText(live);
+          }
+        };
+
+        rec.onerror = (ev) => {
+          hadError = true;
+          isListening = false;
+          activeRecognition = null;
+          tutorMood = "idle";
+          updateMascotDOM();
+          updateMicUI(false, "");
+
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+            onError("لم يتم منح إذن الميكروفون. اضغط على أيقونة القفل بجانب رابط الموقع واسمح بالميكروفون ثم أعد المحاولة.");
+          } else if (ev.error === "no-speech") {
+            onError("لم أسمع صوتاً — اضغط الميكروفون وتحدث بصوت واضح ومسموع!");
+          } else if (ev.error === "audio-capture") {
+            onError("لم يتم العثور على ميكروفون متصل بالجهاز.");
+          } else if (ev.error === "network") {
+            onError("التعرّف على الصوت يحتاج اتصالاً بالإنترنت.");
+          } else {
+            onError("تعذّر التقاط الصوت (" + ev.error + ") — يمكنك المحاولة مجدداً أو اختيار جملة مساعدة بالأسفل.");
+          }
+        };
+
+        rec.onend = () => {
+          isListening = false;
+          activeRecognition = null;
+          if (tutorMood === "listening") {
+            tutorMood = "idle";
+            updateMascotDOM();
+          }
+          updateMicUI(false, "");
+          // Fix Android Chrome bug: fallback to lastInterim if isFinal wasn't flushed
+          const best = (finalTranscript.trim() || lastInterim.trim());
+          if (best && !hadError) {
+            onResult(best, true);
+          }
+        };
+
+        rec.start();
+      } catch (e) {
+        isListening = false;
+        activeRecognition = null;
+        tutorMood = "idle";
+        updateMascotDOM();
+        onError("تعذّر تشغيل الميكروفون في هذه النافذة — افتح الرابط في Chrome أو Safari.");
+      }
+    }
+
+    function updateMicUI(listening, liveText) {
+      const micBtn = document.getElementById("btn-mic-main");
+      const liveEl = document.getElementById("mic-live-status");
+      const waves = document.getElementById("mic-waves");
+      if (micBtn) micBtn.classList.toggle("mic-pulse", listening);
+      if (waves) waves.classList.toggle("hidden", !listening);
+      if (liveEl) {
+        liveEl.textContent = listening
+          ? liveText
+          : "اضغط على الميكروفون وتحدث بالإنجليزية (اضغط مرة أخرى للإيقاف)، أو اختر جملة مساعدة";
+      }
+    }
+
+    // =========================================================================
+    // 5. DIAGNOSTICS MODAL
+    // =========================================================================
+    function openAudioModal() {
+      const env = document.getElementById("diag-env-info");
+      const voicesCount = refreshVoices().length;
+      const isIframe = window.self !== window.top;
+      env.innerHTML = `
+        <div>حالة الاتصال الآمن (HTTPS): <strong>${window.isSecureContext ? "نعم ✓" : "لا ✗"}</strong></div>
+        <div>دعم النطق (TTS): <strong>${"speechSynthesis" in window ? "متوفر ✓ (" + voicesCount + " صوت)" : "غير مدعوم ✗"}</strong></div>
+        <div>دعم الميكروفون (SpeechRecognition): <strong>${SpeechRecognitionAPI ? "متوفر ✓" : "غير مدعوم في هذا المتصفح ✗"}</strong></div>
+        ${isIframe ? `<div style="color:var(--error); margin-top:4px;">⚠️ مفتوح داخل إطار معاينة (iframe) — افتح رابط GitHub Pages مباشرة في Chrome أو Safari!</div>` : ""}
+      `;
+      document.getElementById("audio-modal").classList.add("open");
+    }
+
+    function closeAudioModal() {
+      document.getElementById("audio-modal").classList.remove("open");
+    }
+
+    window.runDiagChime = function() {
+      const ok = playChime("fanfare");
+      const el = document.getElementById("diag-chime-status");
+      el.textContent = ok ? "✓ تم تشغيل النغمة! هل سمعتها؟" : "✗ تعذّر تشغيل النغمة (تأكد أن الصوت غير صامت)";
+      el.style.color = ok ? "var(--success)" : "var(--error)";
+    };
+
+    window.runDiagTTS = function() {
+      const el = document.getElementById("diag-tts-status");
+      el.textContent = "جاري تشغيل النطق...";
+      el.style.color = "var(--primary)";
+      speakEnglish("Hello! I am Yaya! Let's speak English together!", false, {
+        onStart: (vName) => {
+          el.textContent = "✓ يعمل بنجاح! الصوت: " + vName;
+          el.style.color = "var(--success)";
+        },
+        onError: (err) => {
+          el.textContent = "✗ خطأ في النطق: " + err;
+          el.style.color = "var(--error)";
+        }
+      });
+    };
+
+    window.runDiagMic = function() {
+      const el = document.getElementById("diag-mic-status");
+      el.textContent = "🎤 تكلّم الآن بالإنجليزية (مثلاً: Hello)...";
+      el.style.color = "var(--primary)";
+      startVoiceCapture(
+        (spoken) => {
+          el.textContent = "✓ سمعتك بوضوح: «" + spoken + "»";
+          el.style.color = "var(--success)";
+          playChime("success");
+        },
+        (err) => {
+          el.textContent = "✗ " + err;
+          el.style.color = "var(--error)";
+        },
+        (live) => {
+          el.textContent = "🎤 أسمعك: " + live;
+        }
+      );
+    };
+
+    // =========================================================================
+    // 6. EVALUATOR & FREE-TALK ENGINE
+    // =========================================================================
+    function normalizeWords(str) {
+      return (str || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").split(/\s+/).filter(Boolean);
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function evaluateKidResponse(userText, turn, ageGroup) {
+      const spokenWords = normalizeWords(userText);
+      const keywords = turn.expectedKeywords || [];
+      const bestSuggestionWords = normalizeWords(turn.suggestions[0]?.en || "");
+      const allTargets = [...new Set([...keywords, ...bestSuggestionWords])];
+
+      const wordFeedback = spokenWords.map(w => {
+        if (allTargets.includes(w)) return { word: w, status: "good" };
+        if (allTargets.some(t => t.length > 2 && levenshtein(w, t) <= 1)) return { word: w, status: "close" };
+        return { word: w, status: "neutral" };
+      });
+
+      let matchedKeywords = 0;
+      keywords.forEach(kw => {
+        if (spokenWords.some(sw => sw === kw || (kw.length > 2 && levenshtein(sw, kw) <= 1))) matchedKeywords++;
+      });
+
+      let score = 60;
+      if (spokenWords.length >= 1) {
+        if (matchedKeywords >= 2) score = 95;
+        else if (matchedKeywords === 1) score = ageGroup === "kids46" ? 90 : 84;
+        else if (spokenWords.length >= 3) score = 78;
+        else score = 68;
+      }
+
+      if (spokenWords.some(w => ["please", "thank", "thanks", "nice", "sorry", "excuse"].includes(w)) && score < 100) {
+        score = Math.min(100, score + 5);
+      }
+
+      let grammarTip = turn.betterTip;
+      const lower = userText.toLowerCase();
+      if (/\bi have \d+/.test(lower) || /\bi have (four|five|six|seven|eight|nine|ten)\b/.test(lower)) {
+        grammarTip = "تصحيح لطيف: للعمر نقول «I am eight years old» بدلاً من «I have»!";
+        score = Math.min(score, 85);
+      } else if (/\bi want\b/.test(lower) && !/\bplease\b/.test(lower)) {
+        grammarTip = "طريقة ألطف مثل المتحدثين الأصليين: قل «I would like..., please!» بدلاً من «I want».";
+      } else if (spokenWords.length === 1 && ageGroup === "kids710") {
+        grammarTip = `إجابة صحيحة! جرب المرة القادمة جملة كاملة مثل: «${turn.suggestions[0].en}»`;
+      }
+
+      const stars = score >= 90 ? 3 : score >= 75 ? 2 : 1;
+      const feedbackAr = score >= 90
+        ? `${turn.praiseAr} (${score}%)`
+        : score >= 75
+          ? `عمل جيد جداً! محاولة جميلة (${score}%)`
+          : `محاولة شجاعة يا بطل! استمع للاقتراح وحاول تقليده (${score}%)`;
+
+      return { score, stars, wordFeedback, feedbackAr, grammarTip };
+    }
+
+    function generateFreeTalkReply(userText, ageGroup) {
+      const lower = userText.toLowerCase();
+      const words = normalizeWords(userText);
+      let tip = "";
+      if (/\bi have (four|five|six|seven|eight|nine|ten|\d+)\b/.test(lower)) tip = "💡 نصيحة يايّا: للعمر نقول I am ... years old!";
+      else if (/\bi is\b/.test(lower)) tip = "💡 نصيحة يايّا: مع I نستخدم am فنقول: I am...";
+
+      if (/\b(hello|hi|hey|morning|evening)\b/.test(lower)) {
+        return { en: "Hello there, superstar! How are you feeling today?", ar: "مرحباً يا نجم! كيف تشعر اليوم؟", tip, quick: ["I am happy!", "I am great, thank you!", "I am hungry!"] };
+      }
+      if (/\bname is\b|\bi am [a-z]+\b/.test(lower) && !/\b(happy|good|fine|sad|tired|hungry|ready|years|old|\d+)\b/.test(lower)) {
+        return { en: "What a wonderful name! Nice to meet you! What is your favorite animal or color?", ar: "يا له من اسم رائع! سعيد بلقائك! ما هو حيوانك أو لونك المفضل؟", tip, quick: ["I like cats!", "My favorite color is blue.", "I love lions!"] };
+      }
+      if (/\b(happy|good|fine|great|awesome|wonderful)\b/.test(lower)) {
+        return { en: "Yay! I am so happy to hear that! What did you do today?", ar: "ياي! يسعدني سماع ذلك! ماذا فعلت اليوم؟", tip, quick: ["I went to school.", "I played with my friends.", "I read a book!"] };
+      }
+      if (/\b(pizza|burger|food|eat|hungry|apple|banana|ice cream|chicken)\b/.test(lower)) {
+        return { en: "Yummy! That sounds delicious! What is your favorite drink too?", ar: "لذيذ! هذا يبدو شهياً جداً! وما هو مشروبك المفضل أيضاً؟", tip, quick: ["I like orange juice!", "I love milk.", "Water, please!"] };
+      }
+      if (/\b(blue|red|green|yellow|pink|purple|orange|black|white|color)\b/.test(lower)) {
+        return { en: "That is such a pretty color! Do you like drawing pictures?", ar: "هذا لون جميل جداً! هل تحب رسم الصور؟", tip, quick: ["Yes, I love drawing!", "I like playing football!", "Yes, I draw animals!"] };
+      }
+      if (/\b(cat|dog|lion|elephant|animal|pet|bird|fish)\b/.test(lower)) {
+        return { en: "Oh, I love animals! Owls like me love to fly! Can you tell me about your family?", ar: "أوه، أنا أحب الحيوانات! والبوم مثلي يحب الطيران! هل تخبرني عن عائلتك؟", tip, quick: ["I love my mom and dad!", "I have a brother.", "My family is great!"] };
+      }
+      if (/\b(school|teacher|book|math|english|science|class|study)\b/.test(lower)) {
+        return { en: "You are such a smart student! Keep practicing English every day!", ar: "أنت طالب ذكي جداً! استمر في ممارسة الإنجليزية كل يوم!", tip, quick: ["Thank you, Yaya!", "I like English!", "Let's talk about food!"] };
+      }
+      if (/\b(mom|dad|mother|father|brother|sister|family)\b/.test(lower)) {
+        return { en: "Your family sounds so loving and kind! What do you like to play together?", ar: "تبدو عائلتك محبة ولطيفة جداً! ماذا تحبون أن تلعبوا معاً؟", tip, quick: ["We play games together!", "We go to the park.", "We eat dinner together!"] };
+      }
+      if (/\b(bye|goodbye|see you)\b/.test(lower)) {
+        return { en: "Goodbye, my smart friend! Come back soon to practice English with me!", ar: "إلى اللقاء يا صديقي الذكي! عد قريباً لتتدرّب على الإنجليزية معي!", tip, quick: ["Hello again!", "See you tomorrow!"] };
+      }
+      if (/\b(thank|thanks)\b/.test(lower)) {
+        return { en: "You are very welcome! You speak English so nicely! What shall we talk about next?", ar: "عفواً بكل سرور! أنت تتحدث الإنجليزية بلطف شديد! عمّ نتحدث الآن؟", tip, quick: ["Let's talk about food!", "I like animals!", "My favorite color is green."] };
+      }
+
+      return {
+        en: ageGroup === "kids46" ? "Wow, good job speaking English! Tell me: do you like pizza or apples?" : "Great job practicing English! Tell me more — what is your favorite game or food?",
+        ar: ageGroup === "kids46" ? "واو، أحسنت في التحدث بالإنجليزية! أخبرني: هل تحب البيتزا أم التفاح؟" : "عمل رائع في ممارسة الإنجليزية! أخبرني المزيد — ما هي لعبتك المفضلة أو طعامك المفضل؟",
+        tip: tip || (words.length < 2 ? "💡 حاول قول جملة أطول من كلمتين أو ثلاث!" : ""),
+        quick: ["I like pizza!", "My favorite game is football.", "I am happy today!"]
+      };
+    }
+
+    // =========================================================================
+    // 7. HELPERS, TOAST & MASCOT
+    // =========================================================================
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    let toastTimer = null;
+    function showNoticeToast(icon, msgAr) {
+      const toast = document.getElementById("word-toast");
+      document.getElementById("toast-icon").textContent = icon;
+      document.getElementById("toast-en").textContent = "";
+      document.getElementById("toast-sep").classList.add("hidden");
+      document.getElementById("toast-ar").textContent = msgAr;
+      toast.classList.add("open");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("open"), 3400);
+    }
+
+    function showWordMeaning(rawWord) {
+      const clean = (rawWord || "").toLowerCase().replace(/[^a-z]/g, "");
+      if (!clean) return;
+      speakEnglish(clean, true);
+      const meaning = WORD_DICT[clean] || "اضغط للاستماع للنطق";
+      const toast = document.getElementById("word-toast");
+      document.getElementById("toast-icon").textContent = "🔊";
+      document.getElementById("toast-en").textContent = rawWord.replace(/[.,!?]+$/, "");
+      document.getElementById("toast-sep").classList.remove("hidden");
+      document.getElementById("toast-ar").textContent = meaning;
+      toast.classList.add("open");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("open"), 2800);
+    }
+
+    function renderClickableEnglish(sentence) {
+      return sentence.split(/(\s+)/).map(token => {
+        if (/^\s+$/.test(token)) return token;
+        return `<span class="word-chip" data-word="${escapeAttr(token)}" onclick="showWordMeaning(this.dataset.word)" title="اضغط لسماع الكلمة ومعناها">${escapeAttr(token)}</span>`;
+      }).join("");
+    }
+
+    function getMascotSVG(mood = "idle", size = 90) {
+      const isSpeaking = mood === "speaking";
+      const isListening = mood === "listening";
+      const isCelebrating = mood === "celebrating";
+      const animClass = isCelebrating ? "anim-celebrate" : "anim-float";
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" class="${animClass}" aria-label="المعلم يايّا">
+          <circle cx="60" cy="62" r="52" fill="var(--primary)" opacity="${isListening ? '0.22' : '0.12'}"/>
+          ${isListening ? `<circle cx="60" cy="62" r="56" fill="none" stroke="var(--error)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>` : ""}
+          <path d="M28 36 L22 18 L42 28 Z" fill="var(--primary)"/>
+          <path d="M92 36 L98 18 L78 28 Z" fill="var(--primary)"/>
+          <ellipse cx="60" cy="68" rx="38" ry="40" fill="var(--primary)"/>
+          <ellipse cx="60" cy="80" rx="24" ry="23" fill="var(--card)" opacity="0.94"/>
+          <path d="M48 76 Q52 80 56 76 M64 76 Q68 80 72 76 M55 86 Q60 90 65 86" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.45"/>
+          <ellipse cx="22" cy="70" rx="8" ry="18" transform="${isCelebrating ? 'rotate(-35 22 70)' : 'rotate(14 22 70)'}" fill="var(--primary)"/>
+          <ellipse cx="98" cy="70" rx="8" ry="18" transform="${isCelebrating ? 'rotate(35 98 70)' : 'rotate(-14 98 70)'}" fill="var(--primary)"/>
+          <path d="M24 52 C24 22, 96 22, 96 52" fill="none" stroke="var(--warning)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="17" y="45" width="9" height="18" rx="4.5" fill="var(--warning)"/>
+          <rect x="94" y="45" width="9" height="18" rx="4.5" fill="var(--warning)"/>
+          <circle cx="46" cy="52" r="12" fill="#ffffff"/>
+          <circle cx="74" cy="52" r="12" fill="#ffffff"/>
+          ${isCelebrating ? `
+            <path d="M40 52 Q46 45 52 52" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M68 52 Q74 45 80 52" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>
+          ` : `
+            <circle cx="${isListening ? 47 : 46}" cy="${isListening ? 51 : 52}" r="${isListening ? 6 : 5.2}" fill="#1f2937"/>
+            <circle cx="${isListening ? 75 : 74}" cy="${isListening ? 51 : 52}" r="${isListening ? 6 : 5.2}" fill="#1f2937"/>
+            <circle cx="48" cy="49.5" r="2" fill="#ffffff"/>
+            <circle cx="76" cy="49.5" r="2" fill="#ffffff"/>
+          `}
+          <ellipse cx="34" cy="62" rx="5" ry="3" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="86" cy="62" rx="5" ry="3" fill="#fb7185" opacity="0.55"/>
+          <g class="${isSpeaking ? 'mouth-talking' : ''}">
+            <polygon points="54,60 66,60 60,69" fill="var(--warning)"/>
+          </g>
+          <ellipse cx="48" cy="107" rx="8" ry="4" fill="var(--warning)"/>
+          <ellipse cx="72" cy="107" rx="8" ry="4" fill="var(--warning)"/>
+        </svg>
+      `;
+    }
+
+    function updateMascotDOM() {
+      const slot = document.getElementById("mascot-slot");
+      if (slot) slot.innerHTML = getMascotSVG(tutorMood, 90);
+      const pill = document.getElementById("mascot-status-pill");
+      if (pill) {
+        pill.textContent = tutorMood === "speaking" ? "🔊 يايّا يتحدث..."
+          : tutorMood === "listening" ? "🎤 يايّا يستمع لك..."
+          : tutorMood === "celebrating" ? "🎉 أحسنت يا بطل!"
+          : "✨ جاهز للمحادثة";
+      }
+    }
+
+    function checkAndAwardBadges(profile, usedMic, latestScore) {
+      const add = (id) => { if (!profile.badges.includes(id)) profile.badges.push(id); };
+      const completedCount = Object.keys(profile.completed).length;
+      if (completedCount >= 1) add("first_lesson");
+      if (usedMic && latestScore >= 80) add("mic_star");
+      if (completedCount >= 3) add("three_lessons");
+      if (profile.stars >= 15) add("star_collector");
+      if (completedCount >= SCENARIOS.length) add("all_scenarios");
+    }
+
+    // =========================================================================
+    // 8. ACTIONS
+    // =========================================================================
+    function startScenario(scenarioId) {
+      const prof = getActiveProfile();
+      const sc = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+      const track = sc.tracks[prof.ageGroup] || sc.tracks.kids46;
+      const firstTurn = track.turns[0];
+
+      activeSession = {
+        scenarioId: sc.id,
+        turnIdx: 0,
+        messages: [{ role: "tutor", en: firstTurn.tutorEn, ar: firstTurn.tutorAr }],
+        scores: [],
+        hintsOpen: prof.ageGroup === "kids46",
+        finished: false,
+        lastError: "",
+        usedMic: false
+      };
+
+      currentTab = "chat";
+      render();
+      // Call synchronously inside user click handler so iOS Safari & Chrome allow TTS immediately!
+      speakEnglish(firstTurn.tutorEn, false);
+    }
+
+    function handleLessonAnswer(userText, viaMic = false) {
+      if (!activeSession || activeSession.finished) return;
+      const cleaned = (userText || "").trim();
+      if (!cleaned) return;
+
+      const prof = getActiveProfile();
+      const sc = SCENARIOS.find(s => s.id === activeSession.scenarioId);
+      const track = sc.tracks[prof.ageGroup];
+      const turn = track.turns[activeSession.turnIdx];
+
+      const evalRes = evaluateKidResponse(cleaned, turn, prof.ageGroup);
+      activeSession.scores.push(evalRes.score);
+      if (viaMic) activeSession.usedMic = true;
+      activeSession.lastError = "";
+
+      normalizeWords(cleaned).forEach(w => {
+        if (w.length > 1 && !prof.wordsPracticed.includes(w)) prof.wordsPracticed.push(w);
+      });
+
+      activeSession.messages.push({ role: "child", en: cleaned, eval: evalRes });
+      playChime("success");
+      tutorMood = "celebrating";
+
+      const nextIdx = activeSession.turnIdx + 1;
+      if (nextIdx < track.turns.length) {
+        activeSession.turnIdx = nextIdx;
+        activeSession.hintsOpen = prof.ageGroup === "kids46";
+        const nextTurn = track.turns[nextIdx];
+        activeSession.messages.push({ role: "tutor", en: nextTurn.tutorEn, ar: nextTurn.tutorAr });
+        saveState();
+        render();
+        // Speak synchronously (or with short delay only if from mic) so browser allows audio
+        if (viaMic) setTimeout(() => speakEnglish(nextTurn.tutorEn, false), 220);
+        else speakEnglish(nextTurn.tutorEn, false);
+      } else {
+        activeSession.finished = true;
+        const avgScore = Math.round(activeSession.scores.reduce((a, b) => a + b, 0) / activeSession.scores.length);
+        const earnedStars = avgScore >= 90 ? 3 : avgScore >= 75 ? 2 : 1;
+
+        const prev = prof.completed[sc.id];
+        if (!prev) prof.stars += earnedStars;
+        else if (earnedStars > prev.stars) prof.stars += (earnedStars - prev.stars);
+        else prof.stars += 1;
+
+        prof.completed[sc.id] = {
+          bestScore: prev ? Math.max(prev.bestScore, avgScore) : avgScore,
+          stars: prev ? Math.max(prev.stars, earnedStars) : earnedStars,
+          lastDate: new Date().toLocaleDateString("ar-EG")
+        };
+        prof.dailyDone = (prof.dailyDone || 0) + 1;
+
+        track.vocab.forEach(v => {
+          normalizeWords(v.en).forEach(w => {
+            if (w.length > 1 && !prof.wordsPracticed.includes(w)) prof.wordsPracticed.push(w);
+          });
+        });
+
+        prof.history.unshift({
+          date: new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }),
+          scenarioTitle: sc.titleAr,
+          score: avgScore,
+          stars: earnedStars
+        });
+        if (prof.history.length > 20) prof.history.length = 20;
+
+        checkAndAwardBadges(prof, activeSession.usedMic, avgScore);
+        saveState();
+        playChime("fanfare");
+        render();
+        speakEnglish("Awesome job! You finished the lesson! You are a superstar!", false);
+      }
+    }
+
+    function handleFreeTalkSend(text, viaMic = false) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return;
+      const prof = getActiveProfile();
+      const reply = generateFreeTalkReply(cleaned, prof.ageGroup);
+
+      freeTalkMessages.push({ role: "child", en: cleaned, tip: reply.tip });
+      freeTalkMessages.push({ role: "tutor", en: reply.en, ar: reply.ar, quick: reply.quick });
+
+      normalizeWords(cleaned).forEach(w => {
+        if (w.length > 1 && !prof.wordsPracticed.includes(w)) prof.wordsPracticed.push(w);
+      });
+      prof.stars += 1;
+      checkAndAwardBadges(prof, viaMic, 85);
+      saveState();
+      playChime("soft");
+      render();
+      speakEnglish(reply.en, false);
+    }
+
+    // =========================================================================
+    // 9. RENDER VIEWS
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", !!appState.darkMode);
+      const tBtn = document.getElementById("btn-theme-toggle");
+      if (tBtn) tBtn.textContent = appState.darkMode ? "☀️" : "🌙";
+    }
+
+    function renderHeader() {
+      applyTheme();
+      const prof = getActiveProfile();
+      document.getElementById("hdr-avatar").textContent = prof.avatar;
+      document.getElementById("hdr-name").textContent = prof.name;
+      document.getElementById("hdr-age-pill").textContent = prof.ageGroup === "kids46" ? "براعم 4–6" : "أبطال 7–10";
+      document.getElementById("hdr-stars").textContent = prof.stars;
+      document.getElementById("btn-sound-toggle").textContent = appState.soundEnabled ? "🔊 الصوت" : "🔇 صامت";
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === currentTab;
+        btn.classList.toggle("btn-primary", active);
+        btn.classList.toggle("btn-card", !active);
+      });
+    }
+
+    function renderHomeView() {
+      const prof = getActiveProfile();
+      const completedCount = Object.keys(prof.completed).length;
+      const dailyGoal = 3;
+      const dailyPct = Math.min(100, Math.round(((prof.dailyDone || 0) / dailyGoal) * 100));
+
+      return `
+        <div class="space-y-4">
+          <section class="card p-5 flex flex-col sm-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="mascot-slot" class="shrink-0">${getMascotSVG("idle", 88)}</div>
+              <div class="space-y-1-5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="pill" style="background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);">
+                    مرحباً يا ${escapeAttr(prof.name)}! ${prof.avatar}
+                  </span>
+                  <span class="text-xs text-muted">
+                    المستوى: ${prof.ageGroup === "kids46" ? "🌱 براعم (4–6 سنوات)" : "🚀 أبطال (7–10 سنوات)"}
+                  </span>
+                </div>
+                <h2 class="text-xl font-bold" style="margin:0;">اختر موقفاً وابدأ التحدث بالإنجليزية مع يايّا!</h2>
+                <p class="text-sm text-muted" style="margin:0;">
+                  استمع للجملة، اضغط الميكروفون وردّ بصوتك، واضغط على أي كلمة إنجليزية لسماع نطقها وترجمتها.
+                </p>
+              </div>
+            </div>
+
+            <div class="w-full sm-w-52 shrink-0 p-3 space-y-2" style="background: var(--secondary); border: 1px solid var(--border); border-radius: 14px;">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>🎯 هدف اليوم</span>
+                <span class="tabular">${Math.min(prof.dailyDone || 0, dailyGoal)} / ${dailyGoal} دروس</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${dailyPct}%; background: var(--success);"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-muted">
+                <span>المكتملة: ${completedCount}/${SCENARIOS.length}</span>
+                <span>الأوسمة: ${prof.badges.length}🏅</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-muted">تبديل مستوى الصعوبة لـ ${escapeAttr(prof.name)}:</div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="switchAgeGroup('kids46')" class="btn btn-sm ${prof.ageGroup === 'kids46' ? 'btn-primary' : ''}">🌱 براعم (4–6 سنوات)</button>
+              <button type="button" onclick="switchAgeGroup('kids710')" class="btn btn-sm ${prof.ageGroup === 'kids710' ? 'btn-primary' : ''}">🚀 أبطال (7–10 سنوات)</button>
+            </div>
+          </div>
+
+          <section class="grid grid-scenarios gap-3">
+            ${SCENARIOS.map(sc => {
+              const prog = prof.completed[sc.id];
+              const track = sc.tracks[prof.ageGroup];
+              const starsStr = prog ? "⭐".repeat(prog.stars) + "☆".repeat(3 - prog.stars) : "☆☆☆";
+              return `
+                <article class="card p-4 flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="icon-box">${sc.icon}</div>
+                      <div class="text-left">
+                        <div class="text-sm">${starsStr}</div>
+                        <span class="text-xs text-muted">${track.turns.length} جولات</span>
+                      </div>
+                    </div>
+                    <div>
+                      <h3 class="text-base font-bold" style="margin:0;">${sc.titleAr}</h3>
+                      <div class="ltr-text text-xs font-semibold text-primary">${sc.titleEn}</div>
+                    </div>
+                    <p class="text-xs text-muted" style="margin:0;">${sc.descAr}</p>
+                  </div>
+
+                  <div class="divider flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold" style="color: ${prog ? 'var(--success)' : 'var(--muted-foreground)'};">
+                      ${prog ? `أفضل نتيجة: ${prog.bestScore}%` : "جاهز للبدء"}
+                    </span>
+                    <button type="button" onclick="startScenario('${sc.id}')" class="btn btn-primary btn-sm">
+                      ${prog ? "إعادة اللعب 🔄" : "ابدأ المحادثة 🎤"}
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </section>
+
+          <section class="card p-4 space-y-3">
+            <h3 class="text-sm font-bold" style="margin:0;">🏅 أوسمة وإنجازات ${escapeAttr(prof.name)}</h3>
+            <div class="grid grid-badges gap-2-5">
+              ${BADGES.map(b => {
+                const earned = prof.badges.includes(b.id);
+                return `
+                  <div class="p-3 text-center space-y-1" style="border-radius:14px; border:1px solid var(--border); background: ${earned ? 'color-mix(in srgb, var(--success) 10%, var(--card))' : 'var(--secondary)'}; opacity: ${earned ? '1' : '0.55'};">
+                    <div class="text-2xl">${b.icon}</div>
+                    <div class="text-xs font-bold">${b.name}</div>
+                    <div class="text-xs text-muted">${b.desc}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderChatView() {
+      if (!activeSession) {
+        return `
+          <div class="card p-5 text-center space-y-4">
+            <div class="flex justify-center">${getMascotSVG("idle", 96)}</div>
+            <h2 class="text-lg font-bold" style="margin:0;">لم تختر درس محادثة بعد!</h2>
+            <p class="text-sm text-muted" style="margin:0;">اختر أحد المواقف اليومية الممتعة لتبدأ التدريب بالصوت مع يايّا.</p>
+            <button type="button" onclick="startScenario('greetings')" class="btn btn-primary">ابدأ بدرس التعارف 👋</button>
+          </div>
+        `;
+      }
+
+      const prof = getActiveProfile();
+      const sc = SCENARIOS.find(s => s.id === activeSession.scenarioId);
+      const track = sc.tracks[prof.ageGroup];
+      const currentTurn = track.turns[activeSession.turnIdx];
+      const totalTurns = track.turns.length;
+      const doneTurns = activeSession.finished ? totalTurns : activeSession.turnIdx;
+      const pct = Math.round((doneTurns / totalTurns) * 100);
+
+      return `
+        <div class="space-y-4">
+          <div class="card p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="goHome()" class="btn btn-sm">← الدروس</button>
+              <div>
+                <div class="text-sm font-bold flex items-center gap-1-5">
+                  <span>${sc.icon}</span>
+                  <span>${sc.titleAr}</span>
+                  <span class="pill" style="background:var(--secondary); color:var(--muted-foreground);">${track.levelLabel}</span>
+                </div>
+                <div class="flex items-center gap-2" style="margin-top:4px;">
+                  <div class="progress-track" style="width:140px; height:8px;">
+                    <div class="progress-fill" style="width:${pct}%; background:var(--primary);"></div>
+                  </div>
+                  <span class="text-xs text-muted tabular">جولة ${Math.min(activeSession.turnIdx + 1, totalTurns)} من ${totalTurns}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleSlowSpeech()" class="btn btn-sm" style="${appState.slowSpeech ? 'background:var(--warning);color:#111;border-color:var(--warning);' : ''}">
+                🐢 ${appState.slowSpeech ? "سرعة بطيئة: مفعّلة" : "سرعة بطيئة"}
+              </button>
+              <button type="button" onclick="toggleArabicAll()" class="btn btn-sm" style="${appState.showArabicAlways ? 'border-color:var(--primary);color:var(--primary);' : ''}">
+                🌐 الترجمة: ${appState.showArabicAlways ? "ظاهرة" : "مخفية"}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-chat gap-4">
+            <aside class="card p-4 space-y-4">
+              <div class="flex lg-col items-center gap-3">
+                <div id="mascot-slot">${getMascotSVG(tutorMood, 92)}</div>
+                <div class="space-y-1">
+                  <div class="text-sm font-bold">المعلم يايّا (Yaya)</div>
+                  <span id="mascot-status-pill" class="pill" style="background:var(--secondary); color:var(--muted-foreground);">✨ جاهز للمحادثة</span>
+                </div>
+              </div>
+
+              <div class="divider space-y-2">
+                <div class="text-xs font-bold text-muted">🔑 كلمات هذا الدرس (اضغط للاستماع):</div>
+                <div class="flex flex-wrap gap-1-5">
+                  ${track.vocab.map(v => `
+                    <button type="button" data-speak="${escapeAttr(v.en)}" onclick="speakEnglish(this.dataset.speak, true)" class="btn btn-sm">
+                      <span>🔊</span>
+                      <span class="ltr-text">${escapeAttr(v.en)}</span>
+                      <span class="text-muted">(${escapeAttr(v.ar)})</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </aside>
+
+            <section class="card p-4 space-y-4">
+              <div id="chat-feed" class="chat-feed space-y-3">
+                ${activeSession.messages.map(m => {
+                  if (m.role === "tutor") {
+                    return `
+                      <div class="flex items-start gap-2-5 anim-pop">
+                        <div class="icon-box" style="width:36px;height:36px;font-size:18px;border-radius:999px;">🦉</div>
+                        <div class="flex-1 bubble-tutor space-y-2">
+                          <div class="ltr-text text-base font-bold">${renderClickableEnglish(m.en)}</div>
+                          ${appState.showArabicAlways ? `<div class="text-xs text-muted divider" style="padding-top:6px;">🌐 ${escapeAttr(m.ar)}</div>` : ""}
+                          <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-speak="${escapeAttr(m.en)}" onclick="speakEnglish(this.dataset.speak, false)" class="btn btn-card btn-sm">🔊 استمع</button>
+                            <button type="button" data-speak="${escapeAttr(m.en)}" onclick="speakEnglish(this.dataset.speak, true)" class="btn btn-card btn-sm">🐢 ببطء</button>
+                            <span class="text-xs text-muted">اضغط على أي كلمة لمعناها</span>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  } else {
+                    const ev = m.eval;
+                    const badgeColor = ev.score >= 85 ? "var(--success)" : ev.score >= 70 ? "var(--warning)" : "var(--error)";
+                    return `
+                      <div class="flex flex-col items-end gap-1-5 anim-pop">
+                        <div class="bubble-child">
+                          <div class="flex items-center justify-between gap-3" style="margin-bottom:4px;">
+                            <span class="text-xs font-bold">${prof.avatar} ${escapeAttr(prof.name)}</span>
+                            <span class="pill" style="background: color-mix(in srgb, ${badgeColor} 16%, transparent); color: ${badgeColor};">
+                              ${"⭐".repeat(ev.stars)} ${ev.score}%
+                            </span>
+                          </div>
+                          <div class="ltr-text text-base font-bold flex flex-wrap gap-1">
+                            ${ev.wordFeedback.map(wf => {
+                              const col = wf.status === "good" ? "var(--success)" : wf.status === "close" ? "var(--warning)" : "var(--foreground)";
+                              return `<span style="color:${col};">${escapeAttr(wf.word)}</span>`;
+                            }).join(" ")}
+                          </div>
+                        </div>
+                        <div class="p-3 text-xs space-y-1" style="max-width:92%; background:var(--background); border:1px solid var(--border); border-radius:12px;">
+                          <div class="font-bold" style="color: var(--success);">✨ ${escapeAttr(ev.feedbackAr)}</div>
+                          <div class="text-muted">💡 ${escapeAttr(ev.grammarTip)}</div>
+                        </div>
+                      </div>
+                    `;
+                  }
+                }).join("")}
+              </div>
+
+              ${activeSession.finished ? renderLessonCompleteCard(sc) : `
+                <div class="divider space-y-3">
+                  ${activeSession.lastError ? `
+                    <div class="p-3 text-xs font-semibold" style="border-radius:12px; border:1px solid var(--warning); background: color-mix(in srgb, var(--warning) 14%, transparent);">
+                      ⚠️ ${escapeAttr(activeSession.lastError)}
+                    </div>
+                  ` : ""}
+
+                  <div class="p-3 flex flex-col sm-row items-center justify-between gap-3" style="background: var(--secondary); border: 1px solid var(--border); border-radius: 16px;">
+                    <div class="flex items-center gap-3">
+                      <button id="btn-mic-main" type="button" onclick="triggerLessonMic()" class="mic-btn" title="اضغط وتحدث بالإنجليزية">🎤</button>
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="text-sm font-bold">دورك الآن يا ${escapeAttr(prof.name)}!</span>
+                          <div id="mic-waves" class="hidden flex items-center gap-1" style="height:24px;">
+                            <span class="wave-bar" style="animation-delay:0s"></span>
+                            <span class="wave-bar" style="animation-delay:0.15s"></span>
+                            <span class="wave-bar" style="animation-delay:0.3s"></span>
+                            <span class="wave-bar" style="animation-delay:0.45s"></span>
+                          </div>
+                        </div>
+                        <div id="mic-live-status" class="text-xs text-muted">
+                          اضغط على الميكروفون وتحدث بالإنجليزية، أو اختر جملة مساعدة
+                        </div>
+                      </div>
+                    </div>
+
+                    <button type="button" onclick="toggleLessonHints()" class="btn btn-card w-full sm-w-auto">
+                      💡 ${activeSession.hintsOpen ? "إخفاء المساعدة" : "ساعدني! ماذا أقول؟"}
+                    </button>
+                  </div>
+
+                  ${activeSession.hintsOpen ? `
+                    <div class="p-3 space-y-2 anim-pop" style="border-radius:16px; border:1px solid var(--border); background: color-mix(in srgb, var(--primary) 6%, var(--card));">
+                      <div class="text-xs font-bold text-primary">💡 جمل مقترحة يمكنك سماعها وتقليدها بصوتك (أو النقر عليها):</div>
+                      <div class="grid grid-sugg gap-2">
+                        ${currentTurn.suggestions.map(sg => `
+                          <div class="card p-3 flex flex-col justify-between gap-2" style="box-shadow:none;">
+                            <div>
+                              <div class="ltr-text text-sm font-bold">${escapeAttr(sg.en)}</div>
+                              <div class="text-xs text-muted">${escapeAttr(sg.ar)}</div>
+                            </div>
+                            <div class="flex items-center gap-1-5">
+                              <button type="button" data-speak="${escapeAttr(sg.en)}" onclick="speakEnglish(this.dataset.speak, true)" class="btn btn-sm flex-1">🔊 اسمع وقلّد</button>
+                              <button type="button" data-answer="${escapeAttr(sg.en)}" onclick="handleLessonAnswer(this.dataset.answer, false)" class="btn btn-primary btn-sm flex-1">أرسل هذه ✓</button>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    </div>
+                  ` : ""}
+
+                  <form onsubmit="submitLessonText(event)" class="flex items-center gap-2">
+                    <input id="lesson-text-input" type="text" dir="ltr" class="input flex-1" placeholder="Or type your English reply here..." />
+                    <button type="submit" class="btn btn-primary">إرسال ✈️</button>
+                  </form>
+                </div>
+              `}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLessonCompleteCard(sc) {
+      const avg = Math.round(activeSession.scores.reduce((a, b) => a + b, 0) / activeSession.scores.length);
+      const stars = avg >= 90 ? 3 : avg >= 75 ? 2 : 1;
+      const nextSc = SCENARIOS[(SCENARIOS.findIndex(s => s.id === sc.id) + 1) % SCENARIOS.length];
+      return `
+        <div class="divider">
+          <div class="p-5 text-center space-y-3 anim-pop" style="border-radius:16px; border:1px solid var(--success); background: color-mix(in srgb, var(--success) 10%, var(--card));">
+            <div class="text-4xl">${"⭐".repeat(stars)}</div>
+            <h3 class="text-lg font-bold" style="margin:0;">مبارك! أنهيت درس «${sc.titleAr}» بنجاح! 🎉</h3>
+            <p class="text-sm text-muted" style="margin:0;">
+              متوسط أدائك الرائع: <strong style="color:var(--foreground);">${avg}%</strong> — حصلت على <strong>${stars} نجوم</strong>!
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onclick="startScenario('${sc.id}')" class="btn btn-card btn-sm">🔄 إعادة للتدريب</button>
+              <button type="button" onclick="startScenario('${nextSc.id}')" class="btn btn-primary btn-sm">الدرس التالي: ${nextSc.icon} ${nextSc.titleAr} ←</button>
+              <button type="button" onclick="goHome()" class="btn btn-sm">🏠 قائمة الدروس</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFreeTalkView() {
+      const prof = getActiveProfile();
+      const lastTutor = [...freeTalkMessages].reverse().find(m => m.role === "tutor");
+      const quickOptions = lastTutor?.quick || ["Hello Yaya!", "My favorite color is blue.", "I like pizza!"];
+
+      return `
+        <div class="grid grid-chat gap-4">
+          <aside class="card p-4 space-y-3 text-center">
+            <div class="flex justify-center" id="mascot-slot">${getMascotSVG(tutorMood, 92)}</div>
+            <h2 class="text-base font-bold" style="margin:0;">💬 تحدّث بحرية مع يايّا</h2>
+            <p class="text-xs text-muted" style="margin:0;">
+              تحدث بأي جملة إنجليزية تحبها عن اسمك أو ألوانك أو عائلتك أو طعامك، وسيرد عليك يايّا بالصوت مع الترجمة والتشجيع!
+            </p>
+            <button type="button" onclick="resetFreeTalk()" class="btn w-full">🔄 بدء محادثة حرة جديدة</button>
+          </aside>
+
+          <section class="card p-4 space-y-4">
+            <div id="freetalk-feed" class="chat-feed space-y-3">
+              ${freeTalkMessages.map(m => {
+                if (m.role === "tutor") {
+                  return `
+                    <div class="flex items-start gap-2-5 anim-pop">
+                      <div class="icon-box" style="width:36px;height:36px;font-size:18px;border-radius:999px;">🦉</div>
+                      <div class="flex-1 bubble-tutor space-y-1-5">
+                        <div class="ltr-text text-base font-bold">${renderClickableEnglish(m.en)}</div>
+                        <div class="text-xs text-muted">🌐 ${escapeAttr(m.ar)}</div>
+                        <button type="button" data-speak="${escapeAttr(m.en)}" onclick="speakEnglish(this.dataset.speak, false)" class="btn btn-card btn-sm">🔊 استمع</button>
+                      </div>
+                    </div>
+                  `;
+                } else {
+                  return `
+                    <div class="flex flex-col items-end gap-1 anim-pop">
+                      <div class="bubble-child">
+                        <div class="text-xs font-bold" style="margin-bottom:2px;">${prof.avatar} ${escapeAttr(prof.name)}</div>
+                        <div class="ltr-text text-sm font-bold">${escapeAttr(m.en)}</div>
+                      </div>
+                      ${m.tip ? `<div class="text-xs text-muted p-3" style="padding:6px 10px; background:var(--background); border:1px solid var(--border); border-radius:10px;">${escapeAttr(m.tip)}</div>` : ""}
+                    </div>
+                  `;
+                }
+              }).join("")}
+            </div>
+
+            <div class="divider space-y-2">
+              <div class="text-xs font-bold text-muted">💡 أفكار سريعة للرد (اضغط لتجربتها أو قلها بالميكروفون):</div>
+              <div class="flex flex-wrap gap-1-5">
+                ${quickOptions.map(q => `<button type="button" data-q="${escapeAttr(q)}" onclick="handleFreeTalkSend(this.dataset.q, false)" class="btn btn-sm ltr-text">${escapeAttr(q)}</button>`).join("")}
+              </div>
+            </div>
+
+            <form onsubmit="submitFreeTalk(event)" class="flex items-center gap-2">
+              <button id="btn-mic-main" type="button" onclick="triggerFreeTalkMic()" class="mic-btn mic-btn-sm" title="تحدث بالميكروفون">🎤</button>
+              <input id="freetalk-input" type="text" dir="ltr" class="input flex-1" placeholder="Say or type anything in English..." />
+              <button type="submit" class="btn btn-primary">إرسال</button>
+            </form>
+            <div id="mic-live-status" class="text-xs text-muted"></div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderWordsView() {
+      const prof = getActiveProfile();
+      const allCards = [];
+      SCENARIOS.forEach(sc => {
+        sc.tracks[prof.ageGroup].vocab.forEach(v => allCards.push({ ...v, icon: sc.icon, cat: sc.titleAr }));
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="card p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold" style="margin:0;">📚 قاموس ${escapeAttr(prof.name)} المصوّر (${prof.ageGroup === "kids46" ? "براعم 4–6" : "أبطال 7–10"})</h2>
+              <p class="text-xs text-muted" style="margin:0;">اضغط على أي بطاقة للاستماع للنطق الصحيح بوضوح وتكراره!</p>
+            </div>
+            <span class="pill" style="background:var(--secondary);">${allCards.length} عبارة أساسية</span>
+          </div>
+
+          <div class="grid grid-scenarios gap-3">
+            ${allCards.map(c => `
+              <button type="button" data-speak="${escapeAttr(c.en)}" onclick="speakEnglish(this.dataset.speak, true)" class="card p-4 flex items-center justify-between gap-3 text-right" style="cursor:pointer;">
+                <div class="space-y-1">
+                  <span class="text-xs text-muted">${c.icon} ${c.cat}</span>
+                  <div class="ltr-text text-base font-bold text-primary">${escapeAttr(c.en)}</div>
+                  <div class="text-xs font-semibold">${escapeAttr(c.ar)}</div>
+                </div>
+                <div class="icon-box" style="width:40px;height:40px;font-size:18px;">🔊</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParentsView() {
+      const prof = getActiveProfile();
+      const completedEntries = Object.values(prof.completed);
+      const avgScore = completedEntries.length
+        ? Math.round(completedEntries.reduce((a, b) => a + b.bestScore, 0) / completedEntries.length)
+        : 0;
+      const todayTip = SCENARIOS[new Date().getDate() % SCENARIOS.length].tipAr;
+
+      return `
+        <div class="space-y-4">
+          <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold" style="margin:0;">📊 تقرير تقدّم ${escapeAttr(prof.name)} ${prof.avatar}</h2>
+              <p class="text-xs text-muted" style="margin:0;">متابعة مستوى المحادثة والنطق والكلمات المكتسبة للأهل</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openProfileModal()" class="btn btn-sm">تبديل الطفل 👥</button>
+              <button type="button" onclick="resetChildProgress()" class="btn btn-danger btn-sm">تصفير التقدّم</button>
+            </div>
+          </div>
+
+          <div class="grid grid-kpi gap-3">
+            <div class="card p-4 space-y-1">
+              <div class="text-xs text-muted">مجموع النجوم</div>
+              <div class="text-2xl font-bold tabular">⭐ ${prof.stars}</div>
+            </div>
+            <div class="card p-4 space-y-1">
+              <div class="text-xs text-muted">الدروس المكتملة</div>
+              <div class="text-2xl font-bold tabular">${completedEntries.length} / ${SCENARIOS.length}</div>
+            </div>
+            <div class="card p-4 space-y-1">
+              <div class="text-xs text-muted">متوسط دقة النطق</div>
+              <div class="text-2xl font-bold tabular" style="color: var(--success);">${avgScore}%</div>
+            </div>
+            <div class="card p-4 space-y-1">
+              <div class="text-xs text-muted">كلمات تم التدرب عليها</div>
+              <div class="text-2xl font-bold tabular">${prof.wordsPracticed.length}</div>
+            </div>
+          </div>
+
+          <div class="card p-4 flex items-start gap-3" style="background: color-mix(in srgb, var(--primary) 8%, var(--card)); border-color: color-mix(in srgb, var(--primary) 30%, var(--border));">
+            <span class="text-2xl">💡</span>
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-primary">نصيحة اليوم للأهل لتطبيق الإنجليزية في البيت:</div>
+              <p class="text-sm" style="margin:0;">${todayTip}</p>
+            </div>
+          </div>
+
+          <div class="card p-4 space-y-3" style="overflow-x:auto;">
+            <h3 class="text-sm font-bold" style="margin:0;">تفصيل المواقف والدروس</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>الموقف</th>
+                  <th>الحالة</th>
+                  <th>النجوم</th>
+                  <th>أفضل تقييم</th>
+                  <th>آخر تدريب</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${SCENARIOS.map(sc => {
+                  const p = prof.completed[sc.id];
+                  return `
+                    <tr>
+                      <td class="font-bold">${sc.icon} ${sc.titleAr}</td>
+                      <td>
+                        <span class="pill" style="${p ? 'background:color-mix(in srgb, var(--success) 16%, transparent);color:var(--success);' : 'background:var(--secondary);color:var(--muted-foreground);'}">
+                          ${p ? "مكتمل ✓" : "لم يبدأ بعد"}
+                        </span>
+                      </td>
+                      <td>${p ? "⭐".repeat(p.stars) : "—"}</td>
+                      <td class="tabular font-bold">${p ? p.bestScore + "%" : "—"}</td>
+                      <td class="text-muted">${p ? p.lastDate : "—"}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          ${prof.history.length > 0 ? `
+            <div class="card p-4 space-y-2">
+              <h3 class="text-sm font-bold" style="margin:0;">🕒 آخر الجلسات التدريبية</h3>
+              <div class="space-y-2">
+                ${prof.history.slice(0, 6).map(h => `
+                  <div class="flex items-center justify-between text-xs p-3" style="background:var(--secondary); border-radius:12px;">
+                    <span class="font-bold">${escapeAttr(h.scenarioTitle)}</span>
+                    <span class="text-muted">${escapeAttr(h.date)}</span>
+                    <span class="font-bold">${"⭐".repeat(h.stars)} (${h.score}%)</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderHeader();
+      const main = document.getElementById("main-view");
+      if (currentTab === "home") main.innerHTML = renderHomeView();
+      else if (currentTab === "chat") main.innerHTML = renderChatView();
+      else if (currentTab === "freetalk") main.innerHTML = renderFreeTalkView();
+      else if (currentTab === "words") main.innerHTML = renderWordsView();
+      else if (currentTab === "parents") main.innerHTML = renderParentsView();
+
+      const feed = document.getElementById("chat-feed") || document.getElementById("freetalk-feed");
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    // =========================================================================
+    // 10. GLOBAL WIRING & PROFILE MODAL
+    // =========================================================================
+    window.startScenario = startScenario;
+    window.speakEnglish = speakEnglish;
+    window.showWordMeaning = showWordMeaning;
+    window.handleLessonAnswer = handleLessonAnswer;
+    window.handleFreeTalkSend = handleFreeTalkSend;
+
+    window.goHome = () => { currentTab = "home"; render(); };
+    window.switchAgeGroup = (ageGroup) => {
+      getActiveProfile().ageGroup = ageGroup;
+      saveState();
+      playChime("soft");
+      render();
+    };
+    window.toggleSlowSpeech = () => { appState.slowSpeech = !appState.slowSpeech; saveState(); render(); };
+    window.toggleArabicAll = () => { appState.showArabicAlways = !appState.showArabicAlways; saveState(); render(); };
+    window.toggleLessonHints = () => { if (activeSession) { activeSession.hintsOpen = !activeSession.hintsOpen; render(); } };
+
+    window.triggerLessonMic = () => {
+      startVoiceCapture(
+        (spoken) => handleLessonAnswer(spoken, true),
+        (errMsg) => {
+          if (activeSession) {
+            activeSession.lastError = errMsg;
+            activeSession.hintsOpen = true;
+            render();
+          }
+        }
+      );
+    };
+
+    window.triggerFreeTalkMic = () => {
+      startVoiceCapture(
+        (spoken) => handleFreeTalkSend(spoken, true),
+        (errMsg) => {
+          const el = document.getElementById("mic-live-status");
+          if (el) el.textContent = "⚠️ " + errMsg;
+        }
+      );
+    };
+
+    window.submitLessonText = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("lesson-text-input");
+      if (inp && inp.value.trim()) handleLessonAnswer(inp.value.trim(), false);
+    };
+
+    window.submitFreeTalk = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("freetalk-input");
+      if (inp && inp.value.trim()) handleFreeTalkSend(inp.value.trim(), false);
+    };
+
+    window.resetFreeTalk = () => { freeTalkMessages = [freeTalkMessages[0]]; render(); };
+    window.resetChildProgress = () => {
+      const prof = getActiveProfile();
+      prof.stars = 0; prof.completed = {}; prof.wordsPracticed = []; prof.history = []; prof.badges = []; prof.dailyDone = 0;
+      saveState();
+      render();
+    };
+
+    function renderProfileModal() {
+      const list = document.getElementById("profile-list");
+      list.innerHTML = appState.profiles.map(p => {
+        const active = p.id === appState.activeProfileId;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3" style="border-radius:14px; border:1px solid ${active ? 'var(--primary)' : 'var(--border)'}; background:${active ? 'color-mix(in srgb, var(--primary) 10%, var(--card))' : 'var(--secondary)'};">
+            <button type="button" onclick="selectProfile('${p.id}')" class="flex-1 flex items-center gap-2-5 text-right" style="background:none;border:none;cursor:pointer;">
+              <span class="text-2xl">${p.avatar}</span>
+              <div>
+                <div class="text-sm font-bold">${escapeAttr(p.name)} ${active ? "✓" : ""}</div>
+                <div class="text-xs text-muted">${p.ageGroup === "kids46" ? "براعم 4–6 سنوات" : "أبطال 7–10 سنوات"} • ⭐ ${p.stars}</div>
+              </div>
+            </button>
+            ${appState.profiles.length > 1 ? `<button type="button" onclick="deleteProfile('${p.id}')" class="btn btn-danger btn-sm" title="حذف">🗑️</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".new-age-btn").forEach(btn => {
+        btn.classList.toggle("btn-primary", btn.dataset.newAge === selectedNewAge);
+      });
+
+      const picker = document.getElementById("avatar-picker");
+      picker.innerHTML = AVATARS.map(av => {
+        const sel = av === selectedNewAvatar;
+        return `<button type="button" onclick="pickAvatar('${av}')" class="btn btn-sm" style="width:40px;height:40px;font-size:18px;border-color:${sel ? 'var(--primary)' : 'var(--border)'};background:${sel ? 'color-mix(in srgb, var(--primary) 18%, transparent)' : 'var(--secondary)'};">${av}</button>`;
+      }).join("");
+    }
+
+    window.openProfileModal = () => { renderProfileModal(); document.getElementById("profile-modal").classList.add("open"); };
+    function closeProfileModal() { document.getElementById("profile-modal").classList.remove("open"); }
+    window.selectProfile = (id) => { appState.activeProfileId = id; activeSession = null; saveState(); closeProfileModal(); currentTab = "home"; render(); };
+    window.deleteProfile = (id) => {
+      if (appState.profiles.length <= 1) return;
+      appState.profiles = appState.profiles.filter(p => p.id !== id);
+      if (appState.activeProfileId === id) appState.activeProfileId = appState.profiles[0].id;
+      saveState();
+      renderProfileModal();
+      render();
+    };
+    window.pickAvatar = (av) => { selectedNewAvatar = av; renderProfileModal(); };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => { currentTab = btn.dataset.nav; render(); });
+    });
+    document.getElementById("btn-profile-switch").addEventListener("click", openProfileModal);
+    document.getElementById("btn-close-profile").addEventListener("click", closeProfileModal);
+    document.getElementById("profile-modal").addEventListener("click", (e) => { if (e.target.id === "profile-modal") closeProfileModal(); });
+
+    document.getElementById("btn-audio-test").addEventListener("click", openAudioModal);
+    document.getElementById("btn-close-audio").addEventListener("click", closeAudioModal);
+    document.getElementById("audio-modal").addEventListener("click", (e) => { if (e.target.id === "audio-modal") closeAudioModal(); });
+
+    document.querySelectorAll(".new-age-btn").forEach(btn => {
+      btn.addEventListener("click", () => { selectedNewAge = btn.dataset.newAge; renderProfileModal(); });
+    });
+    document.getElementById("btn-add-kid").addEventListener("click", () => {
+      const inp = document.getElementById("new-kid-name");
+      const name = (inp.value || "").trim();
+      if (!name) { inp.focus(); return; }
+      const newProf = { id: "kid_" + Date.now(), name, avatar: selectedNewAvatar, ageGroup: selectedNewAge, stars: 0, completed: {}, wordsPracticed: [], history: [], badges: [], dailyDone: 0 };
+      appState.profiles.push(newProf);
+      appState.activeProfileId = newProf.id;
+      inp.value = "";
+      saveState();
+      closeProfileModal();
+      currentTab = "home";
+      playChime("success");
+      render();
+    });
+
+    document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      renderHeader();
+    });
+
+    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+      appState.darkMode = !appState.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    // Show iframe warning only when embedded inside a sandboxed preview iframe
+    if (window.self !== window.top) {
+      document.getElementById("iframe-warning").classList.remove("hidden");
+    }
+
+    render();
+  </script>
+</body>
+</html>
