@@ -425,9 +425,9 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <button id="btn-profile-switch" type="button" class="btn">
-          <span id="hdr-avatar" class="text-base">🦋</span>
-          <span id="hdr-name">سارة</span>
-          <span id="hdr-age-pill" class="pill" style="background: var(--card); border: 1px solid var(--border); color: var(--muted-foreground);">براعم 4–6</span>
+          <span id="hdr-avatar" class="text-base">🚀</span>
+          <span id="hdr-name">Nassar</span>
+          <span id="hdr-age-pill" class="pill" style="background: var(--card); border: 1px solid var(--border); color: var(--muted-foreground);">أبطال 7–10</span>
           <span class="text-muted">▾</span>
         </button>
 
@@ -610,8 +610,8 @@
                 tutorAr: "مرحباً! أنا يايّا. ما اسمك؟",
                 expectedKeywords: ["name", "is", "i", "am", "hello", "hi"],
                 suggestions: [
-                  { en: "Hello! My name is Sara.", ar: "مرحباً! اسمي سارة." },
-                  { en: "Hi! I am Omar.", ar: "أهلاً! أنا عمر." }
+                  { en: "Hello! My name is {name}.", ar: "مرحباً! اسمي {name}." },
+                  { en: "Hi! I am {name}.", ar: "أهلاً! أنا {name}." }
                 ],
                 betterTip: "يمكنك أيضاً قول: Hello! My name is [اسمك]. Nice to meet you!",
                 praiseAr: "يا سلام! تعارف جميل جداً!"
@@ -666,8 +666,8 @@
                 tutorAr: "أهلاً بك! أنا يايّا، صديقك لتعلم الإنجليزية. ما اسمك؟",
                 expectedKeywords: ["name", "is", "am", "hi", "hello"],
                 suggestions: [
-                  { en: "Hi Yaya! My name is Omar. Nice to meet you!", ar: "أهلاً يايّا! اسمي عمر. سعيد بلقائك!" },
-                  { en: "Hello! I am Lina.", ar: "مرحباً! أنا لينا." }
+                  { en: "Hi Yaya! My name is {name}. Nice to meet you!", ar: "أهلاً يايّا! اسمي {name}. سعيد بلقائك!" },
+                  { en: "Hello! I am {name}.", ar: "مرحباً! أنا {name}." }
                 ],
                 betterTip: "طريقة طبيعية رائعة: Hi! My name is ..., nice to meet you!",
                 praiseAr: "بداية ممتازة وواثقة!"
@@ -1280,21 +1280,21 @@
     // =========================================================================
     // 3. STATE & STORAGE
     // =========================================================================
-    const STORAGE_KEY = "yaytalk_kids_v2";
+    const STORAGE_KEY = "yaytalk_kids_v3";
 
     function createDefaultState() {
       return {
-        activeProfileId: "kid_sara",
+        activeProfileId: "kid_nassar",
         soundEnabled: true,
         slowSpeech: false,
         showArabicAlways: true,
         darkMode: false,
         profiles: [
           {
-            id: "kid_sara",
-            name: "سارة",
-            avatar: "🦋",
-            ageGroup: "kids46",
+            id: "kid_nassar",
+            name: "Nassar",
+            avatar: "🚀",
+            ageGroup: "kids710",
             stars: 0,
             completed: {},
             wordsPracticed: [],
@@ -1303,10 +1303,22 @@
             dailyDone: 0
           },
           {
-            id: "kid_omar",
-            name: "عمر",
-            avatar: "🚀",
+            id: "kid_rayyan",
+            name: "Rayyan",
+            avatar: "🦁",
             ageGroup: "kids710",
+            stars: 0,
+            completed: {},
+            wordsPracticed: [],
+            history: [],
+            badges: [],
+            dailyDone: 0
+          },
+          {
+            id: "kid_jado",
+            name: "Jado",
+            avatar: "🦖",
+            ageGroup: "kids46",
             stars: 0,
             completed: {},
             wordsPracticed: [],
@@ -1699,7 +1711,9 @@
     function evaluateKidResponse(userText, turn, ageGroup) {
       const spokenWords = normalizeWords(userText);
       const keywords = turn.expectedKeywords || [];
-      const bestSuggestionWords = normalizeWords(turn.suggestions[0]?.en || "");
+      const activeName = getActiveProfile().name;
+      const bestSuggestionEn = (turn.suggestions[0]?.en || "").replace(/\{name\}/g, activeName);
+      const bestSuggestionWords = normalizeWords(bestSuggestionEn);
       const allTargets = [...new Set([...keywords, ...bestSuggestionWords])];
 
       const wordFeedback = spokenWords.map(w => {
@@ -1733,7 +1747,7 @@
       } else if (/\bi want\b/.test(lower) && !/\bplease\b/.test(lower)) {
         grammarTip = "طريقة ألطف مثل المتحدثين الأصليين: قل «I would like..., please!» بدلاً من «I want».";
       } else if (spokenWords.length === 1 && ageGroup === "kids710") {
-        grammarTip = `إجابة صحيحة! جرب المرة القادمة جملة كاملة مثل: «${turn.suggestions[0].en}»`;
+        grammarTip = `إجابة صحيحة! جرب المرة القادمة جملة كاملة مثل: «${bestSuggestionEn}»`;
       }
 
       const stars = score >= 90 ? 3 : score >= 75 ? 2 : 1;
@@ -2301,18 +2315,21 @@
                     <div class="p-3 space-y-2 anim-pop" style="border-radius:16px; border:1px solid var(--border); background: color-mix(in srgb, var(--primary) 6%, var(--card));">
                       <div class="text-xs font-bold text-primary">💡 جمل مقترحة يمكنك سماعها وتقليدها بصوتك (أو النقر عليها):</div>
                       <div class="grid grid-sugg gap-2">
-                        ${currentTurn.suggestions.map(sg => `
+                        ${currentTurn.suggestions.map(sg => {
+                          const enTxt = sg.en.replace(/\{name\}/g, prof.name);
+                          const arTxt = sg.ar.replace(/\{name\}/g, prof.name);
+                          return `
                           <div class="card p-3 flex flex-col justify-between gap-2" style="box-shadow:none;">
                             <div>
-                              <div class="ltr-text text-sm font-bold">${escapeAttr(sg.en)}</div>
-                              <div class="text-xs text-muted">${escapeAttr(sg.ar)}</div>
+                              <div class="ltr-text text-sm font-bold">${escapeAttr(enTxt)}</div>
+                              <div class="text-xs text-muted">${escapeAttr(arTxt)}</div>
                             </div>
                             <div class="flex items-center gap-1-5">
-                              <button type="button" data-speak="${escapeAttr(sg.en)}" onclick="speakEnglish(this.dataset.speak, true)" class="btn btn-sm flex-1">🔊 اسمع وقلّد</button>
-                              <button type="button" data-answer="${escapeAttr(sg.en)}" onclick="handleLessonAnswer(this.dataset.answer, false)" class="btn btn-primary btn-sm flex-1">أرسل هذه ✓</button>
+                              <button type="button" data-speak="${escapeAttr(enTxt)}" onclick="speakEnglish(this.dataset.speak, true)" class="btn btn-sm flex-1">🔊 اسمع وقلّد</button>
+                              <button type="button" data-answer="${escapeAttr(enTxt)}" onclick="handleLessonAnswer(this.dataset.answer, false)" class="btn btn-primary btn-sm flex-1">أرسل هذه ✓</button>
                             </div>
                           </div>
-                        `).join("")}
+                        `; }).join("")}
                       </div>
                     </div>
                   ` : ""}
