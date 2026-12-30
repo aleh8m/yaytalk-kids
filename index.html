@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="description" content="ياي تالك للأطفال — مغامرة تفاعلية لتعليم Nassar و Rayyan و Jado المحادثة الإنجليزية بالصوت واللعب" />
-  <title>YayTalk Kids — مغامرة الإنجليزية 🦉✨</title>
+  <title>YayTalk Kids — مغامرة الإنجليزية مع يايّا ✨</title>
   <style>
     :root {
       --sky-top: #dbeafe;
@@ -684,11 +684,40 @@
     @keyframes floatUpFade { 0%{opacity:1;transform:translateY(0) scale(0.9)} 100%{opacity:0;transform:translateY(-68px) scale(1.25)} }
     @keyframes waveBar { 0%,100%{height:7px} 50%{height:26px} }
 
+    @keyframes speakBob { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.035)} }
     .anim-float { animation: floatSoft 3s ease-in-out infinite; }
+    .anim-speaking { animation: speakBob 0.45s ease-in-out infinite; }
     .anim-celebrate { animation: celebrateBounce 0.6s ease-in-out infinite; }
     .anim-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .mouth-talking { transform-origin: center; animation: talkMouth 0.2s ease-in-out infinite; }
     .wave-bar { width: 5px; border-radius: 999px; background: var(--red); animation: waveBar 0.65s ease-in-out infinite; }
+    .yaya-face-icon {
+      border-radius: 999px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #fef9c3, #e0f2fe);
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+      flex-shrink: 0;
+      display: block;
+    }
+    .yaya-mascot-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .yaya-mascot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.2));
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -713,10 +742,10 @@
     <!-- Top Game HUD -->
     <header class="gcard hud-bar">
       <div class="flex items-center gap-2">
-        <span style="font-size:28px;">🦉</span>
+        <img src="./images/yaya-face.png" alt="يايّا" class="yaya-face-icon" style="width:42px; height:42px;" />
         <div>
           <div class="text-base font-bold" style="line-height:1.15;">ياي تالك <span class="ltr text-xs" style="color:var(--blue);">YayTalk Kids</span></div>
-          <div class="text-xs text-muted">تعلّم الإنجليزية كأنها لعبة!</div>
+          <div class="text-xs text-muted">تعلّم الإنجليزية مع صديقتك يايّا!</div>
         </div>
       </div>
 
@@ -777,7 +806,7 @@
         </div>
         <div class="flex items-center justify-between gap-2" style="padding:12px; border-radius:16px; background:#f8fafc; border:2px solid #e2e8f0;">
           <div>
-            <div class="text-sm font-bold">2. صوت المعلم يايّا</div>
+            <div class="text-sm font-bold">2. صوت المساعدة يايّا</div>
             <div id="diag-tts" class="text-xs text-muted">اضغط للتجربة</div>
           </div>
           <button type="button" onclick="runDiagTTS()" class="gbtn gbtn-blue gbtn-sm">🗣️ جرّب النطق</button>
@@ -856,7 +885,7 @@
   <!-- First-Entry Welcome Profile Picker Modal -->
   <div id="welcome-entry-modal" class="modal-backdrop">
     <div class="modal-box space-y-4 text-center anim-pop">
-      <div style="font-size:56px; line-height:1;">🦉✨</div>
+      <div class="flex justify-center"><img src="./images/yaya-full.png" alt="يايّا" style="width:118px; height:118px; object-fit:contain; filter:drop-shadow(0 8px 14px rgba(37,99,235,0.22));" class="anim-float" /></div>
       <h2 class="text-xl font-bold" style="margin:0; color:#1e40af;">أهلاً بك في ياي تالك للأطفال!</h2>
       <p class="text-sm text-muted" style="margin:0;">اختر بروفايلك لتلعب فوراً، أو صوّر نفسك واكتب اسمك لتصنع بروفايلك الخاص!</p>
       <div id="welcome-kids-list" class="space-y-2"></div>
@@ -934,7 +963,7 @@
     // 2. YAYA'S TREASURE SHOP (UNLOCKABLE ACCESSORIES!)
     // =========================================================================
     const SHOP_ITEMS = [
-      { id: "none", icon: "🦉", name: "يايّا الأصلي", price: 0, desc: "الشكل اللطيف الأساسي" },
+      { id: "none", icon: `<img src="./images/yaya-face.png" alt="يايّا" class="yaya-face-icon" style="width:54px;height:54px;margin:0 auto;" />`, name: "يايّا الأصلية", price: 0, desc: "الشكل اللطيف الأساسي" },
       { id: "crown", icon: "👑", name: "تاج الملك", price: 25, desc: "تاج ذهبي لامع للأبطال!" },
       { id: "shades", icon: "🕶️", name: "نظارات رهيبة", price: 30, desc: "نظارات شمسية كول!" },
       { id: "wizard", icon: "🧙", name: "قبعة الساحر", price: 40, desc: "قبعة سحرية بالنجوم!" },
@@ -2019,80 +2048,67 @@
     // =========================================================================
     // 7. ANIMATED YAYA MASCOT WITH WEARABLE ACCESSORIES!
     // =========================================================================
-    function getMascotSVG(mood = "idle", size = 104, equipped = null) {
+    function getMascotSVG(mood = "idle", size = 116, equipped = null) {
       const item = equipped || getActiveProfile().equippedItem || "none";
       const isSpeaking = mood === "speaking";
       const isListening = mood === "listening";
       const isCelebrating = mood === "celebrating";
-      const animClass = isCelebrating ? "anim-celebrate" : "anim-float";
+      const animClass = isCelebrating ? "anim-celebrate" : isSpeaking ? "anim-speaking" : "anim-float";
 
-      let accessorySVG = "";
+      let frontAccessory = "";
       if (item === "crown") {
-        accessorySVG = `<path d="M40 31 L44 13 L53 23 L60 9 L67 23 L76 13 L80 31 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="60" cy="23" r="3" fill="#ef4444"/><circle cx="49" cy="25" r="2.2" fill="#3b82f6"/><circle cx="71" cy="25" r="2.2" fill="#22c55e"/>`;
+        frontAccessory = `<path d="M44 16 L47 2 L54 10 L60 -1 L66 10 L73 2 L76 16 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="60" cy="10" r="2.6" fill="#ef4444"/><circle cx="51" cy="12" r="2" fill="#3b82f6"/><circle cx="69" cy="12" r="2" fill="#22c55e"/>`;
       } else if (item === "shades") {
-        accessorySVG = `<rect x="33" y="44" width="23" height="15" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2.2"/>
-          <rect x="64" y="44" width="23" height="15" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2.2"/>
-          <line x1="56" y1="50" x2="64" y2="50" stroke="#facc15" stroke-width="3"/>
-          <line x1="38" y1="48" x2="45" y2="54" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
-          <line x1="69" y1="48" x2="76" y2="54" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>`;
+        frontAccessory = `<rect x="38" y="26" width="19" height="12" rx="5.5" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+          <rect x="61" y="26" width="19" height="12" rx="5.5" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+          <line x1="57" y1="31" x2="61" y2="31" stroke="#facc15" stroke-width="2.5"/>
+          <line x1="42" y1="29" x2="48" y2="34" stroke="#38bdf8" stroke-width="1.8" opacity="0.7"/>
+          <line x1="65" y1="29" x2="71" y2="34" stroke="#38bdf8" stroke-width="1.8" opacity="0.7"/>`;
       } else if (item === "wizard") {
-        accessorySVG = `<ellipse cx="60" cy="32" rx="34" ry="7" fill="#6d28d9"/>
-          <path d="M36 31 L60 2 L84 31 Z" fill="#7c3aed"/>
-          <text x="54" y="24" font-size="11" fill="#fde047">★</text>`;
+        frontAccessory = `<ellipse cx="60" cy="14" rx="28" ry="6" fill="#6d28d9"/>
+          <path d="M40 13 L60 -12 L80 13 Z" fill="#7c3aed"/>
+          <text x="55" y="7" font-size="10" fill="#fde047">★</text>`;
       } else if (item === "bow") {
-        accessorySVG = `<path d="M60 28 L44 18 L47 34 Z M60 28 L76 18 L73 34 Z" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/>
-          <circle cx="60" cy="28" r="4.5" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>`;
+        frontAccessory = `<path d="M47 12 L34 3 L37 18 Z M47 12 L60 4 L56 18 Z" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/>
+          <circle cx="47" cy="12" r="4" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>`;
       } else if (item === "party") {
-        accessorySVG = `<path d="M44 33 L60 4 L76 33 Z" fill="#ec4899"/>
-          <path d="M48 26 L72 26 M52 18 L68 18" stroke="#fde047" stroke-width="3"/>
-          <circle cx="60" cy="4" r="5" fill="#38bdf8"/>`;
+        frontAccessory = `<path d="M47 15 L60 -11 L73 15 Z" fill="#ec4899"/>
+          <path d="M50 9 L70 9 M53 2 L67 2" stroke="#fde047" stroke-width="2.8"/>
+          <circle cx="60" cy="-11" r="4.2" fill="#38bdf8"/>`;
       } else if (item === "space") {
-        accessorySVG = `<circle cx="60" cy="58" r="44" fill="rgba(186,230,253,0.28)" stroke="#38bdf8" stroke-width="3.5"/>
-          <path d="M30 38 Q40 24 56 22" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>`;
+        frontAccessory = `<circle cx="59" cy="28" r="30" fill="rgba(186,230,253,0.22)" stroke="#38bdf8" stroke-width="3"/>
+          <path d="M38 14 Q46 4 58 3" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
       }
 
-      const capeBack = item === "cape"
-        ? `<path d="M26 56 L10 108 L110 108 L94 56 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>`
+      const capeSVG = item === "cape"
+        ? `<svg viewBox="0 0 120 120" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible;">
+             <path d="M40 48 L22 98 Q60 106 98 98 L80 48 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+           </svg>`
         : "";
 
+      const moodBadge = isSpeaking
+        ? `<span style="position:absolute;top:2px;right:2px;z-index:4;background:#2563eb;color:#fff;width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.2);">🔊</span>`
+        : isListening
+          ? `<span style="position:absolute;top:2px;right:2px;z-index:4;background:#ef4444;color:#fff;width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.2);">🎤</span>`
+          : isCelebrating
+            ? `<span style="position:absolute;top:0;right:0;z-index:4;font-size:22px;">✨</span>`
+            : "";
+
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 120 120" class="${animClass}" style="cursor:pointer;" onclick="tickleYaya()" aria-label="المعلم يايّا — اضغط عليه!">
-          ${capeBack}
-          <circle cx="60" cy="64" r="50" fill="#ffffff" opacity="0.22"/>
-          <path d="M28 40 L21 20 L43 32 Z" fill="#1d4ed8"/>
-          <path d="M92 40 L99 20 L77 32 Z" fill="#1d4ed8"/>
-          <ellipse cx="60" cy="70" rx="37" ry="38" fill="#2563eb"/>
-          <ellipse cx="60" cy="82" rx="24" ry="22" fill="#fffbeb"/>
-          <path d="M48 78 Q52 82 56 78 M64 78 Q68 82 72 78 M55 88 Q60 92 65 88" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-          <ellipse cx="22" cy="72" rx="9" ry="18" transform="${isCelebrating ? 'rotate(-38 22 72)' : 'rotate(16 22 72)'}" fill="#1d4ed8"/>
-          <ellipse cx="98" cy="72" rx="9" ry="18" transform="${isCelebrating ? 'rotate(38 98 72)' : 'rotate(-16 98 72)'}" fill="#1d4ed8"/>
-          <circle cx="46" cy="54" r="12.5" fill="#ffffff"/>
-          <circle cx="74" cy="54" r="12.5" fill="#ffffff"/>
-          ${isCelebrating ? `
-            <path d="M39 54 Q46 46 53 54" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M67 54 Q74 46 81 54" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
-          ` : `
-            <circle cx="${isListening ? 47 : 46}" cy="54" r="${isListening ? 6.2 : 5.4}" fill="#0f172a"/>
-            <circle cx="${isListening ? 75 : 74}" cy="54" r="${isListening ? 6.2 : 5.4}" fill="#0f172a"/>
-            <circle cx="48" cy="51.5" r="2.2" fill="#ffffff"/>
-            <circle cx="76" cy="51.5" r="2.2" fill="#ffffff"/>
-          `}
-          <ellipse cx="33" cy="64" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.65"/>
-          <ellipse cx="87" cy="64" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.65"/>
-          <g class="${isSpeaking ? 'mouth-talking' : ''}">
-            <polygon points="53,62 67,62 60,72" fill="#f59e0b"/>
-          </g>
-          <ellipse cx="48" cy="108" rx="8.5" ry="4.5" fill="#f59e0b"/>
-          <ellipse cx="72" cy="108" rx="8.5" ry="4.5" fill="#f59e0b"/>
-          ${accessorySVG}
-        </svg>
+        <div class="yaya-mascot-wrap ${animClass}" style="width:${size}px; height:${size}px;" onclick="tickleYaya()" title="اضغط على يايّا!">
+          <div style="position:absolute;inset:8%;border-radius:999px;background:radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 72%);z-index:0;${isListening ? 'box-shadow:0 0 0 4px rgba(239,68,68,0.55);' : isSpeaking ? 'box-shadow:0 0 0 4px rgba(250,204,21,0.65);' : ''}"></div>
+          ${capeSVG}
+          <img src="./images/yaya-full.png" alt="المساعدة يايّا" class="yaya-mascot-img" />
+          ${frontAccessory ? `<svg viewBox="0 0 120 120" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible;">${frontAccessory}</svg>` : ""}
+          ${moodBadge}
+        </div>
       `;
     }
 
     function updateMascotDOM() {
       const slot = document.getElementById("mascot-slot");
-      if (slot) slot.innerHTML = getMascotSVG(tutorMood, 102);
+      if (slot) slot.innerHTML = getMascotSVG(tutorMood, 118);
     }
 
     window.tickleYaya = function() {
@@ -2484,7 +2500,7 @@
           <section class="hero-stage">
             <div class="flex flex-wrap items-center justify-between gap-4" style="position:relative; z-index:2;">
               <div class="flex items-center gap-4">
-                <div id="mascot-slot">${getMascotSVG("idle", 104)}</div>
+                <div id="mascot-slot">${getMascotSVG("idle", 122)}</div>
                 <div class="space-y-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="flex items-center gap-2" style="background:rgba(255,255,255,0.24); padding:4px 12px 4px 8px; border-radius:999px; font-size:13px; font-weight:800;">
@@ -2497,7 +2513,7 @@
                       </button>
                     ` : `
                       <span style="background:rgba(0,0,0,0.18); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">
-                        اضغط على يايّا ليضحك! 😄
+                        اضغط على يايّا لتضحك! 😄
                       </span>
                     `}
                   </div>
@@ -2608,8 +2624,8 @@
           <div class="chat-grid">
             <!-- Yaya Side Stage -->
             <aside class="gcard space-y-3 text-center" style="padding:16px;">
-              <div id="mascot-slot" class="flex justify-center">${getMascotSVG(tutorMood, 108)}</div>
-              <div class="text-sm font-bold">المعلم يايّا 🦉</div>
+              <div id="mascot-slot" class="flex justify-center">${getMascotSVG(tutorMood, 128)}</div>
+              <div class="text-sm font-bold">المساعدة يايّا ✨</div>
               <div class="space-y-2" style="border-top:2px dashed #e2e8f0; padding-top:10px; text-align:right;">
                 <div class="text-xs font-bold text-muted">🔊 كلمات سحرية (اضغط لسماعها):</div>
                 <div class="flex flex-wrap gap-1">
@@ -2629,7 +2645,7 @@
                   if (m.role === "tutor") {
                     return `
                       <div class="flex items-start gap-2 anim-pop">
-                        <div style="font-size:28px; flex-shrink:0;">🦉</div>
+                        <img src="./images/yaya-face.png" alt="يايّا" class="yaya-face-icon" style="width:38px; height:38px;" />
                         <div class="flex-1 bubble-yaya space-y-2">
                           <div class="ltr text-lg font-bold" style="color:#0c4a6e;">${renderClickableEnglish(m.en)}</div>
                           ${appState.showArabicAlways ? `<div class="text-xs font-bold text-muted">🌐 ${escapeAttr(m.ar)}</div>` : ""}
@@ -2794,7 +2810,7 @@
       return `
         <div class="chat-grid">
           <aside class="gcard space-y-3 text-center" style="padding:18px;">
-            <div id="mascot-slot" class="flex justify-center">${getMascotSVG(tutorMood, 108)}</div>
+            <div id="mascot-slot" class="flex justify-center">${getMascotSVG(tutorMood, 128)}</div>
             <h2 class="text-lg font-bold" style="margin:0;">💬 دردشة حرة مع يايّا</h2>
             <p class="text-xs text-muted" style="margin:0;">تحدث بحرية بالإنجليزية مع يايّا واربح عملات مع كل جملة!</p>
             <button type="button" onclick="resetFreeTalk()" class="gbtn gbtn-white gbtn-sm w-full">🔄 محادثة جديدة</button>
@@ -2806,7 +2822,7 @@
                 if (m.role === "tutor") {
                   return `
                     <div class="flex items-start gap-2 anim-pop">
-                      <div style="font-size:28px;">🦉</div>
+                      <img src="./images/yaya-face.png" alt="يايّا" class="yaya-face-icon" style="width:38px; height:38px;" />
                       <div class="flex-1 bubble-yaya space-y-1">
                         <div class="ltr text-base font-bold" style="color:#0c4a6e;">${renderClickableEnglish(m.en)}</div>
                         <div class="text-xs text-muted">🌐 ${escapeAttr(m.ar)}</div>
@@ -2849,7 +2865,7 @@
           <div class="hero-stage" style="background:linear-gradient(135deg,#8b5cf6 0%,#ec4899 55%,#f59e0b 100%);">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <div id="mascot-slot">${getMascotSVG("celebrating", 112)}</div>
+                <div id="mascot-slot">${getMascotSVG("celebrating", 132)}</div>
                 <div class="space-y-1">
                   <h2 class="text-xl font-bold" style="margin:0;">🎁 متجر ملابس يايّا السحري!</h2>
                   <p class="text-sm" style="margin:0; opacity:0.95;">اشترِ إكسسوارات رهيبة ليايّا بالعملات التي ربحتها يا ${escapeAttr(prof.name)}!</p>
@@ -2866,11 +2882,11 @@
               const canAfford = prof.coins >= item.price;
               return `
                 <div class="gcard text-center space-y-2" style="padding:16px; border-color:${equipped ? '#22c55e' : '#ffffff'}; background:${equipped ? '#f0fdf4' : '#ffffff'};">
-                  <div style="font-size:44px;">${item.icon}</div>
+                  <div style="font-size:44px; min-height:56px; display:flex; align-items:center; justify-content:center;">${item.icon}</div>
                   <div class="text-base font-bold">${item.name}</div>
                   <div class="text-xs text-muted">${item.desc}</div>
                   <button type="button" onclick="buyOrEquipItem('${item.id}')" class="gbtn w-full gbtn-sm ${equipped ? 'gbtn-green' : owned ? 'gbtn-blue' : canAfford ? 'gbtn-amber' : 'gbtn-white'}">
-                    ${equipped ? "✓ يرتديها الآن" : owned ? "ألبسها ليايّا ✨" : `اشترِ بـ ${item.price} 🪙`}
+                    ${equipped ? "✓ ترتديها الآن" : owned ? "ألبسها ليايّا ✨" : `اشترِ بـ ${item.price} 🪙`}
                   </button>
                 </div>
               `;
