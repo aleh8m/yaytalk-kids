@@ -775,10 +775,10 @@
       <span class="di-ico">🎤</span>
       <span>المحادثة</span>
     </button>
-    <button data-nav="game" class="dock-item">
-      <span class="di-ico">🎈</span>
-      <span>لعبة الصيد</span>
-    </button>
+    <a href="./games.html" class="dock-item" style="text-decoration:none;">
+      <span class="di-ico">🎮</span>
+      <span>الألعاب</span>
+    </a>
     <button data-nav="freetalk" class="dock-item">
       <span class="di-ico">💬</span>
       <span>دردشة</span>
@@ -2524,9 +2524,9 @@
                     <button type="button" onclick="startScenario('${nextScenario.id}')" class="gbtn gbtn-amber gbtn-lg">
                       ▶ العب الآن: ${nextScenario.icon} ${nextScenario.titleAr}
                     </button>
-                    <button type="button" onclick="goTab('game')" class="gbtn gbtn-pink">
-                      🎈 لعبة صيد الكلمات
-                    </button>
+                    <a href="./games.html" class="gbtn gbtn-pink" style="text-decoration:none;">
+                      🎮 مدينة الألعاب (5 ألعاب!)
+                    </a>
                   </div>
                 </div>
               </div>
@@ -3059,7 +3059,7 @@
     };
 
     document.querySelectorAll(".dock-item").forEach(btn => {
-      btn.addEventListener("click", () => goTab(btn.dataset.nav));
+      if (btn.dataset.nav) btn.addEventListener("click", () => goTab(btn.dataset.nav));
     });
     document.getElementById("btn-parents").addEventListener("click", () => goTab("parents"));
     document.getElementById("btn-audio-test").addEventListener("click", openAudioModal);
